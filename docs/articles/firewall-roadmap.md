@@ -28,8 +28,8 @@ chapter assessment.
 | P1 | High-priority filter matchers and actions | Add common IPv4/IPv6 matchers and action parameters; prioritize connection/packet marks, address types, time, DSCP, packet size, traffic distribution and reject options. | Complete |
 | P1 | High-priority IPv4 NAT | Support RouterOS 7 `input`/`output` chains and commonly used address-list/interface-list matchers, connection/rate matchers and action parameters. | Complete |
 | P1 | Connection tracking visibility | Add IPv4/IPv6 connection table reads and expose connection tracking settings; keep configuration writes separately tracked. | Complete |
-| P2 | Layer7 definitions | Manage `/ip/firewall/layer7-protocol` and expose its matcher where supported; document the resource cost of Layer7 inspection. | In progress |
-| P2 | Helper management | Reassess `/ip/firewall/service-port` and `/ip/firewall/helper` management. | Planned |
+| P2 | Layer7 definitions | Manage `/ip/firewall/layer7-protocol` and expose its matcher where supported; document the resource cost of Layer7 inspection. | Complete |
+| P2 | Helper management | Manage supported built-in `/ip/firewall/service-port` helpers; determine whether `/ip/firewall/helper` exists in RouterOS 7.25. | Complete |
 
 ### Filter matcher progress
 
@@ -65,6 +65,20 @@ IPv4 and IPv6 connection tables now support common address, port, protocol,
 TCP state, connection mark, NAT state and status filters. Global connection
 tracking settings are readable; changing timeouts or table capacity remains
 outside this read-only stage and is still planned in the API coverage manifest.
+
+### Service helper progress
+
+RouterOS 7.25 documents the built-in helpers under `/ip/firewall/service-port`
+with read-only names, configurable ports and SIP settings, plus enable/disable
+state. This stage manages those entries by exact name. The separate
+`/ip/firewall/helper` path is documented as out of scope because RouterOS 7.25
+does not define it as a menu.
+
+### Layer7 progress
+
+Layer7 patterns now support create, list, get, update and remove operations.
+The reference page warns that matching is case-insensitive and resource
+intensive, and explains the need to observe both traffic directions.
 
 ## Acceptance criteria
 

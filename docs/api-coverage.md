@@ -6,7 +6,7 @@ Built: 2026-10-22
 Source ETag: `"6ad9bd36-641a92"`
 SHA-256: `8d4302c69ff669f18a7313a42a3091dd11c061b266aa95ac3846be47fadfeda8`
 
-**Progress:** 196/366 in-scope commands implemented (54%) · **Partial:** 14 · **Planned:** 148 · **Legacy:** 8 · **Not applicable:** 3
+**Progress:** 200/370 in-scope commands implemented (54%) · **Partial:** 14 · **Planned:** 148 · **Legacy:** 8 · **Not applicable:** 3
 
 Scope: the counts cover only the menus declared in `docs/api-coverage.yml`. A RouterOS menu that is neither declared nor listed under `excluded` is not counted, and the manual check only reports new direct submenus of menus that already have an implemented or partial command.
 
@@ -345,6 +345,12 @@ it does not prove runtime correctness on every RouterOS version.
   - [x] `print` — `list_layer7_patterns`, `get_layer7_pattern`
   - [x] `set` — `update_layer7_pattern`
   - [x] `remove` — `remove_layer7_pattern`
+- [x] **Firewall service helpers** (`/ip/firewall/service-port`)
+  - The RouterOS 7.25 manual documents built-in helper entries with editable ports and SIP settings; helper names are read-only and entries are not user-created. This menu replaces the older separate helper menu.
+  - [x] `print` — `list_firewall_service_ports`, `get_firewall_service_port`
+  - [x] `set` — `update_firewall_service_port`
+  - [x] `enable` — `enable_firewall_service_port`
+  - [x] `disable` — `disable_firewall_service_port`
 - [x] **IPv4 routes** (`/ip/route`)
   - Route creation, listing, update, removal, enable/disable and path check are exposed. Dedicated routing tables and routing rules are not.
   - [x] `add` — `add_route`, `add_default_route`, `add_blackhole_route`
@@ -682,8 +688,7 @@ These tools do not map to a single RouterOS menu command.
 | `/tool/e-mail` | Email sending is out of scope. |
 | `/system/ups` | UPS monitoring is out of scope. |
 | `/system/watchdog` | Watchdog configuration is out of scope. |
-| `/ip/firewall/service-port` | Service-port helper management is out of scope. |
-| `/ip/firewall/helper` | Firewall helper management is out of scope. |
+| `/ip/firewall/helper` | RouterOS 7.25 documents service helpers under /ip/firewall/service-port; it does not define a separate /ip/firewall/helper menu. |
 | `/ipv6/firewall/nat` | IPv6 NAT is out of scope. |
 | `/interface/detect-internet` | Detect Internet is out of scope. |
 | `/tool/graphing` | Graphing is out of scope. |

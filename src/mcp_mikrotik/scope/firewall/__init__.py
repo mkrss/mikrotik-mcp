@@ -10,4 +10,5 @@ from . import (  # noqa: F401
     mangle,
     nat,
     raw,
+    service_port,
 )

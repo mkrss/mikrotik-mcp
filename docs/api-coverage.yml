@@ -88,6 +88,7 @@ sections:
       - /ip/firewall/connection
       - /ip/firewall/connection/tracking
       - /ip/firewall/layer7-protocol
+      - /ip/firewall/service-port
       - /ip/route
       - /ip/route/cache
       - /ip/arp
@@ -1099,6 +1100,30 @@ menus:
       remove:
         status: implemented
         tools: [remove_layer7_pattern]
+
+  /ip/firewall/service-port:
+    title: Firewall service helpers
+    section: IP
+    notes: >-
+      The RouterOS 7.25 manual documents built-in helper entries with editable
+      ports and SIP settings; helper names are read-only and entries are not
+      user-created. This menu replaces the older separate helper menu.
+    manual_paths: [/ip/firewall/service-port]
+    commands:
+      print:
+        status: implemented
+        tools: [list_firewall_service_ports, get_firewall_service_port]
+        params: [name, ports, sip-direct-media, sip-timeout]
+      set:
+        status: implemented
+        tools: [update_firewall_service_port]
+        params: [ports, sip-direct-media, sip-timeout]
+      enable:
+        status: implemented
+        tools: [enable_firewall_service_port]
+      disable:
+        status: implemented
+        tools: [disable_firewall_service_port]
 
   /ip/firewall/address-list:
     title: IPv4 address list
@@ -2772,10 +2797,10 @@ excluded:
     reason: UPS monitoring is out of scope.
   - menu: /system/watchdog
     reason: Watchdog configuration is out of scope.
-  - menu: /ip/firewall/service-port
-    reason: Service-port helper management is out of scope.
   - menu: /ip/firewall/helper
-    reason: Firewall helper management is out of scope.
+    reason: >-
+      RouterOS 7.25 documents service helpers under /ip/firewall/service-port;
+      it does not define a separate /ip/firewall/helper menu.
   - menu: /ipv6/firewall/nat
     reason: IPv6 NAT is out of scope.
   - menu: /interface/detect-internet
