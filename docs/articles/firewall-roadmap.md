@@ -25,7 +25,7 @@ chapter assessment.
 | P0 | Mangle rule management | Add, list, get, update, remove, move, enable and disable `/ip/firewall/mangle` rules; support marking and header-modification actions and their parameters. | Complete |
 | P1 | Firewall counters | Add IPv4/IPv6 filter, NAT and mangle stats reads and explicit per-rule/all-rule counter reset operations. | Complete |
 | P1 | Complete filter matchers and actions | Add frequently used missing IPv4/IPv6 matchers and action parameters; prioritize connection/packet marks, address types, time, DSCP, packet size and reject options. | In progress |
-| P1 | Complete IPv4 NAT | Support RouterOS 7 `input`/`output` chains and commonly used address-list/interface-list matchers and action parameters. | Planned |
+| P1 | Complete IPv4 NAT | Support RouterOS 7 `input`/`output` chains and commonly used address-list/interface-list matchers and action parameters. | In progress |
 | P1 | Connection tracking visibility | Add connection table reads and assess tracking settings as a closely related capability outside the Firewall chapter. | Planned |
 | P2 | Layer7 definitions | Manage `/ip/firewall/layer7-protocol` and expose its matcher where supported; document the resource cost of Layer7 inspection. | Planned |
 | P2 | Helper management | Reassess `/ip/firewall/service-port` and `/ip/firewall/helper` management. | Planned |
@@ -37,6 +37,14 @@ size, time, TCP MSS, payload/TLS matchers, connection byte/rate/limit matchers,
 IPv4 jump targets and reject options, plus address-list actions to IPv4 and IPv6
 filter tools. Less common selectors remain tracked as accepted gaps in the API
 coverage manifest.
+
+### NAT progress
+
+NAT rule creation and updates now accept the RouterOS 7 `input` and `output`
+chains alongside `srcnat` and `dstnat`. Address-list and interface-list
+matchers, common connection matchers, list-writing/jump actions, randomized
+ports, same-address behavior and SOCKSify options are exposed. Advanced
+matchers remain in the manifest as accepted gaps.
 
 ## Acceptance criteria
 

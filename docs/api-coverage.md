@@ -6,7 +6,7 @@ Built: 2026-10-22
 Source ETag: `"6ad9bd36-641a92"`
 SHA-256: `8d4302c69ff669f18a7313a42a3091dd11c061b266aa95ac3846be47fadfeda8`
 
-**Progress:** 193/359 in-scope commands implemented (54%) · **Partial:** 10 · **Planned:** 148 · **Legacy:** 8 · **Not applicable:** 3
+**Progress:** 191/359 in-scope commands implemented (53%) · **Partial:** 12 · **Planned:** 148 · **Legacy:** 8 · **Not applicable:** 3
 
 Scope: the counts cover only the menus declared in `docs/api-coverage.yml`. A RouterOS menu that is neither declared nor listed under `excluded` is not counted, and the manual check only reports new direct submenus of menus that already have an implemented or partial command.
 
@@ -298,10 +298,10 @@ it does not prove runtime correctness on every RouterOS version.
   - [x] `move` — `move_filter_rule`
   - [x] `reset-counters` — `reset_filter_rule_counters`
   - [x] `reset-counters-all` — `reset_all_filter_counters`
-- [x] **IPv4 NAT** (`/ip/firewall/nat`)
-  - [x] `add` — `create_nat_rule` — action is a free string in the schema; the implementation validates it per chain. Advanced matchers and action options not exposed by the tool are recorded in accepted_gaps.
+- [ ] **IPv4 NAT** (`/ip/firewall/nat`)
+  - [ ] `add` — `create_nat_rule` — partial — The tool supports the four RouterOS 7 chains and documented NAT actions. Advanced matchers not exposed by the tool are recorded in accepted_gaps.
   - [x] `print` — `list_nat_rules`, `get_nat_rule`
-  - [x] `set` — `update_nat_rule`
+  - [ ] `set` — `update_nat_rule` — partial — Advanced matchers not exposed by the tool are recorded in accepted_gaps.
   - [x] `remove` — `remove_nat_rule`
   - [x] `enable` — `enable_nat_rule`
   - [x] `disable` — `disable_nat_rule`

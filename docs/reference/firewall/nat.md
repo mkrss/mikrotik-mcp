@@ -3,8 +3,9 @@
 ## `create_nat_rule`
 Creates a NAT rule on MikroTik device.
 - Parameters:
-  - `chain` (required): Chain type ("srcnat" or "dstnat")
-  - `action` (required): Action type
+  - `chain` (required): `srcnat`, `dstnat`, `input` or `output`
+  - `action` (required): RouterOS NAT action, including `src-nat`, `dst-nat`,
+    `masquerade`, `redirect`, `netmap`, `same`, `endpoint-independent-nat` and `socksify`
   - `src_address` (optional): Source address
   - `dst_address` (optional): Destination address
   - `src_port` (optional): Source port
@@ -12,8 +13,16 @@ Creates a NAT rule on MikroTik device.
   - `protocol` (optional): Protocol
   - `in_interface` (optional): Input interface
   - `out_interface` (optional): Output interface
+  - `in_interface_list` / `out_interface_list` (optional): Interface-list matchers
+  - `src_address_list` / `dst_address_list` (optional): Address-list matchers
+  - `src_address_type` / `dst_address_type` (optional): Address type matchers
+  - `connection_mark`, `connection_state`, `connection_nat_state`, `connection_limit`, `packet_mark` (optional): Connection/packet matchers
+  - `jump_target` (optional): Required for `action="jump"`
+  - `address_list` / `address_list_timeout` (optional): Parameters for address-list actions
   - `to_addresses` (optional): Translation addresses
   - `to_ports` (optional): Translation ports
+  - `randomise_ports`, `same_not_by_dst` (optional): NAT action flags
+  - `socks5_server`, `socks5_port`, `socksify_service` (optional): `socksify` action settings
   - `comment` (optional): Description
   - `disabled` (optional): Disable rule
   - `log` (optional): Enable logging
@@ -22,6 +31,7 @@ Creates a NAT rule on MikroTik device.
 - Example:
   ```
   create_nat_rule(chain="srcnat", action="masquerade", out_interface="ether1")
+  create_nat_rule(chain="input", action="dst-nat", protocol="tcp", dst_port="443", to_addresses="192.0.2.10")
   ```
 
 ## `list_nat_rules`
