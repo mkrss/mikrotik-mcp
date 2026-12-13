@@ -84,3 +84,49 @@ def test_tracking_settings_read_command(ctx, monkeypatch):
     assert "enabled: auto" in result
 
 
+def test_tracking_settings_update_is_dangerous_and_verifies_values(ctx, monkeypatch):
+    from mcp_mikrotik.scope.firewall import connection
+
+    class ConfigReplies(FakeExecutor):
+        async def __call__(self, command, ctx, device=None):
+            self.commands.append(command)
+            self.devices.append(device)
+            return "enabled: yes\ntcp-established-timeout: 1d\nloose-tcp-tracking: no\n" if "print detail" in command else ""
+
+    fake = ConfigReplies()
+    monkeypatch.setattr(connection, "execute_mikrotik_command", fake)
+    result = run(connection.mikrotik_update_connection_tracking_settings(
+        ctx, enabled="yes", tcp_established_timeout="1d", loose_tcp_tracking=False,
+    ))
+
+    assert fake.commands == [
+        "/ip firewall connection tracking set enabled=yes tcp-established-timeout=1d loose-tcp-tracking=no",
+        "/ip firewall connection tracking print detail",
+    ]
+    assert "updated successfully" in result
+
+
+def test_tracking_settings_reject_invalid_timeout_before_write(ctx, monkeypatch):
+    from mcp_mikrotik.scope.firewall import connection
+
+    fake = ScriptedExecutor()
+    monkeypatch.setattr(connection, "execute_mikrotik_command", fake)
+    result = run(connection.mikrotik_update_connection_tracking_settings(
+        ctx, tcp_established_timeout="1d; /system reset-configuration",
+    ))
+
+    assert result.startswith("Invalid value for tcp-established-timeout")
+    assert fake.commands == []
+
+
+def test_tracking_settings_refusal_is_not_reported_as_success(ctx, monkeypatch):
+    from mcp_mikrotik.scope.firewall import connection
+
+    fake = ScriptedExecutor("not enough permissions (9)")
+    monkeypatch.setattr(connection, "execute_mikrotik_command", fake)
+    result = run(connection.mikrotik_update_connection_tracking_settings(ctx, enabled="no"))
+
+    assert "Failed to update connection tracking settings" in result
+    assert len(fake.commands) == 1
+
+

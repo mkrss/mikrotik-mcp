@@ -21,6 +21,14 @@ list_firewall_connections(family="ipv6", src_address="2001:db8::1")
 Read the global connection tracking state, configured protocol timeouts and
 table usage/capacity. This tool does not change the settings.
 
+## `update_connection_tracking_settings`
+
+Changes the enabled mode (`auto`, `yes` or `no`), protocol timeouts, and loose
+or liberal TCP tracking flags. Pass only the settings to change; timeout values
+use RouterOS durations such as `30s` or `1h`. The tool is marked dangerous and
+reads back the configuration to verify the update. Disabling connection
+tracking affects stateful firewall and NAT behavior.
+
 Official references: [RouterOS 7.25 Connection tracking](https://manual.mikrotik.com/docs/7.25/firewall-and-quality-of-service/connection-tracking/),
 [connection list CLI reference](https://manual.mikrotik.com/docs/7.25/cli-reference/ip/firewall/connection/)
 and [tracking settings CLI reference](https://manual.mikrotik.com/docs/7.25/cli-reference/ip/firewall/connection/tracking/).

@@ -27,7 +27,7 @@ chapter assessment.
 | P1 | Firewall counters | Add IPv4/IPv6 filter, NAT and mangle stats reads and explicit per-rule/all-rule counter reset operations. | Complete |
 | P1 | High-priority filter matchers and actions | Add common IPv4/IPv6 matchers and action parameters; prioritize connection/packet marks, address types, time, DSCP, packet size, traffic distribution and reject options. | Complete |
 | P1 | High-priority IPv4 NAT | Support RouterOS 7 `input`/`output` chains and commonly used address-list/interface-list matchers, connection/rate matchers and action parameters. | Complete |
-| P1 | Connection tracking visibility | Add IPv4/IPv6 connection table reads and expose connection tracking settings; keep configuration writes separately tracked. | Complete |
+| P1 | Connection tracking visibility and configuration | Add IPv4/IPv6 connection table reads and expose tracking settings with safe, verified updates. | Complete |
 | P2 | Layer7 definitions | Manage `/ip/firewall/layer7-protocol` and expose its matcher where supported; document the resource cost of Layer7 inspection. | Complete |
 | P2 | Helper management | Manage supported built-in `/ip/firewall/service-port` helpers; determine whether `/ip/firewall/helper` exists in RouterOS 7.25. | Complete |
 
@@ -63,8 +63,9 @@ TOS and TTL fields to rule creation and updates.
 
 IPv4 and IPv6 connection tables now support common address, port, protocol,
 TCP state, connection mark, NAT state and status filters. Global connection
-tracking settings are readable; changing timeouts or table capacity remains
-outside this read-only stage and is still planned in the API coverage manifest.
+tracking settings are readable and can be updated through a dangerous tool that
+validates timeout values and verifies the resulting configuration. Capacity
+fields remain read-only in RouterOS.
 
 ### Service helper progress
 
@@ -88,13 +89,28 @@ the firewall reference page, and `docs/api-coverage.yml`; regenerate
 suite. Changes are delivered in focused commits and kept separate from the
 container-management pull request.
 
+## Remaining gap backlog
+
+The high-priority roadmap items above are complete. The following lower-priority
+gaps remain in `docs/api-coverage.yml` and should be handled in separate stages:
+
+| Priority | Remaining scope | Notes |
+|---|---|---|
+| P2 | Less common IPv4/IPv6 filter and NAT matchers | HotSpot, bridge-port selectors, realm/routing-mark, PSD/P2P and other family-specific matchers remain accepted gaps. Check each field against the corresponding menu in the API coverage manifest before implementation. |
+| P2 | Connection table fields and filters | Reply tuple fields, GRE details, helper/type fields, per-direction counters and rates remain unfiltered or unexposed by the connection list tool. |
+| Out of scope | Bridge firewall/NAT and user-created service helpers | Bridge firewall menus are outside the assessed IP Firewall chapter. RouterOS 7.25 service-port helpers are built-in entries; helper names are read-only and separate `/ip/firewall/helper` is not documented. |
+
+When taking the next matcher tranche, prioritize fields with a supported 7.25
+CLI definition and a clear use case; keep deprecated or hardware/context-specific
+matchers documented as gaps until they can be validated on a matching device.
+
 ## P0 details: Mangle
 
 RouterOS 7.25 defines five built-in mangle chains (`prerouting`, `input`,
 `forward`, `output`, `postrouting`) and supports packet/connection/routing
-marks, MSS/DSCP/TTL changes, and other actions. The first implementation stage
-will expose the rule lifecycle plus match/action parameters needed for common
-policy routing, queue classification, and MSS adjustment workflows. The
+marks, MSS/DSCP/TTL changes, and other actions. The implementation exposes the
+rule lifecycle plus match/action parameters needed for common policy routing,
+queue classification, and MSS adjustment workflows. The
 official manual warns that packet marks have a limit of 4096 unique values.
 
 Reference: [Mangle](https://manual.mikrotik.com/docs/7.25/firewall-and-quality-of-service/firewall/mangle/)

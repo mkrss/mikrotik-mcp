@@ -1242,14 +1242,18 @@ menus:
   /ip/firewall/connection/tracking:
     title: Connection tracking settings
     section: IP
-    notes: Settings are currently exposed read-only; configuration changes remain planned.
+    notes: >-
+      Updating tracking behavior and timeouts can affect firewall state and
+      NAT, so the write tool is dangerous and verifies the resulting settings.
     manual_paths: [/ip/firewall/connection/tracking]
     commands:
       print:
         status: implemented
         tools: [get_connection_tracking_settings]
       set:
-        status: planned
+        status: implemented
+        tools: [update_connection_tracking_settings]
+        params: [enabled, tcp-syn-sent-timeout, tcp-syn-received-timeout, tcp-established-timeout, tcp-fin-wait-timeout, tcp-close-wait-timeout, tcp-last-ack-timeout, tcp-time-wait-timeout, tcp-close-timeout, tcp-max-retrans-timeout, tcp-unacked-timeout, loose-tcp-tracking, liberal-tcp-tracking, udp-timeout, udp-stream-timeout, icmp-timeout, generic-timeout]
 
   /ip/route:
     title: IPv4 routes

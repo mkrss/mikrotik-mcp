@@ -6,7 +6,7 @@ Built: 2026-10-22
 Source ETag: `"6ad9bd36-641a92"`
 SHA-256: `8d4302c69ff669f18a7313a42a3091dd11c061b266aa95ac3846be47fadfeda8`
 
-**Progress:** 200/370 in-scope commands implemented (54%) · **Partial:** 14 · **Planned:** 148 · **Legacy:** 8 · **Not applicable:** 3
+**Progress:** 201/370 in-scope commands implemented (54%) · **Partial:** 14 · **Planned:** 147 · **Legacy:** 8 · **Not applicable:** 3
 
 Scope: the counts cover only the menus declared in `docs/api-coverage.yml`. A RouterOS menu that is neither declared nor listed under `excluded` is not counted, and the manual check only reports new direct submenus of menus that already have an implemented or partial command.
 
@@ -335,10 +335,10 @@ it does not prove runtime correctness on every RouterOS version.
 - [ ] **Connection tracking** (`/ip/firewall/connection`)
   - Connection entries are read-only. The tool filters common address/port, state, mark and status properties; less common protocol fields remain gaps.
   - [ ] `print` — `list_firewall_connections` — partial
-- [ ] **Connection tracking settings** (`/ip/firewall/connection/tracking`)
-  - Settings are currently exposed read-only; configuration changes remain planned.
+- [x] **Connection tracking settings** (`/ip/firewall/connection/tracking`)
+  - Updating tracking behavior and timeouts can affect firewall state and NAT, so the write tool is dangerous and verifies the resulting settings.
   - [x] `print` — `get_connection_tracking_settings`
-  - [ ] `set` — not implemented
+  - [x] `set` — `update_connection_tracking_settings`
 - [x] **Firewall Layer7 patterns** (`/ip/firewall/layer7-protocol`)
   - Layer7 regular expressions are case-insensitive and resource-intensive; use narrower firewall matchers and account for both traffic directions.
   - [x] `add` — `create_layer7_pattern`
