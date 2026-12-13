@@ -6,7 +6,7 @@ Built: 2026-10-22
 Source ETag: `"6ad9bd36-641a92"`
 SHA-256: `8d4302c69ff669f18a7313a42a3091dd11c061b266aa95ac3846be47fadfeda8`
 
-**Progress:** 207/371 in-scope commands implemented (56%) · **Partial:** 7 · **Planned:** 149 · **Legacy:** 8 · **Not applicable:** 3
+**Progress:** 227/393 in-scope commands implemented (58%) · **Partial:** 14 · **Planned:** 144 · **Legacy:** 8 · **Not applicable:** 3
 
 Scope: the counts cover only the menus declared in `docs/api-coverage.yml`. A RouterOS menu that is neither declared nor listed under `excluded` is not counted, and the manual check only reports new direct submenus of menus that already have an implemented or partial command.
 
@@ -322,33 +322,41 @@ it does not prove runtime correctness on every RouterOS version.
   - [x] `print` — `get_dns_cache`
   - [x] `flush` — `flush_dns_cache`
 - [ ] **IPv4 firewall filter** (`/ip/firewall/filter`)
-  - The IPv4 create_filter_rule action list includes jump but the tool has no jump_target parameter; the IPv6 tool does. Action is otherwise covered. Advanced matchers and action options not exposed by the tools are recorded in accepted_gaps.
-  - [ ] `add` — `create_filter_rule` — partial — jump_target is missing for action="jump".
+  - Advanced matchers and action options not exposed by the tools are recorded in accepted_gaps.
+  - [ ] `add` — `create_filter_rule` — partial
   - [x] `print` — `list_filter_rules`, `get_filter_rule`
-  - [x] `set` — `update_filter_rule`
+  - [ ] `set` — `update_filter_rule` — partial
   - [x] `remove` — `remove_filter_rule`
   - [x] `enable` — `enable_filter_rule`
   - [x] `disable` — `disable_filter_rule`
   - [x] `move` — `move_filter_rule`
-- [x] **IPv4 NAT** (`/ip/firewall/nat`)
-  - [x] `add` — `create_nat_rule` — action is a free string in the schema; the implementation validates it per chain. Advanced matchers and action options not exposed by the tool are recorded in accepted_gaps.
+  - [x] `reset-counters` — `reset_filter_rule_counters`
+  - [x] `reset-counters-all` — `reset_all_filter_counters`
+- [ ] **IPv4 NAT** (`/ip/firewall/nat`)
+  - [ ] `add` — `create_nat_rule` — partial — The tool supports the four RouterOS 7 chains and documented NAT actions. Advanced matchers not exposed by the tool are recorded in accepted_gaps.
   - [x] `print` — `list_nat_rules`, `get_nat_rule`
-  - [x] `set` — `update_nat_rule`
+  - [ ] `set` — `update_nat_rule` — partial — Advanced matchers not exposed by the tool are recorded in accepted_gaps.
   - [x] `remove` — `remove_nat_rule`
   - [x] `enable` — `enable_nat_rule`
   - [x] `disable` — `disable_nat_rule`
   - [x] `move` — `move_nat_rule`
+  - [x] `reset-counters` — `reset_nat_rule_counters`
+  - [x] `reset-counters-all` — `reset_all_nat_counters`
 - [x] **IPv4 address list** (`/ip/firewall/address-list`)
   - [x] `add` — `create_address_list_entry`
   - [x] `print` — `list_address_list_entries`, `get_address_list_entry`
   - [x] `set` — `update_address_list_entry`, `enable_address_list_entry`, `disable_address_list_entry`
   - [x] `remove` — `remove_address_list_entry`
-- [ ] **Mangle** (`/ip/firewall/mangle`)
-  - Not implemented.
-  - [ ] `add` — not implemented
-  - [ ] `print` — not implemented
-  - [ ] `set` — not implemented
-  - [ ] `remove` — not implemented
+- [x] **Mangle** (`/ip/firewall/mangle`)
+  - [x] `add` — `create_mangle_rule`
+  - [x] `print` — `list_mangle_rules`, `get_mangle_rule`
+  - [x] `set` — `update_mangle_rule`
+  - [x] `remove` — `remove_mangle_rule`
+  - [x] `enable` — `enable_mangle_rule`
+  - [x] `disable` — `disable_mangle_rule`
+  - [x] `move` — `move_mangle_rule`
+  - [x] `reset-counters` — `reset_mangle_rule_counters`
+  - [x] `reset-counters-all` — `reset_all_mangle_counters`
 - [x] **Raw firewall** (`/ip/firewall/raw`)
   - Rules run before connection tracking, so notrack and early drops belong here.
   - [x] `add` — `create_raw_rule`
@@ -359,8 +367,24 @@ it does not prove runtime correctness on every RouterOS version.
   - [x] `disable` — `disable_raw_rule`
   - [x] `move` — `move_raw_rule`
 - [ ] **Connection tracking** (`/ip/firewall/connection`)
-  - Not implemented.
-  - [ ] `print` — not implemented
+  - Connection entries are read-only. The tool filters common address/port, state, mark and status properties; less common protocol fields remain gaps.
+  - [ ] `print` — `list_firewall_connections` — partial
+- [x] **Connection tracking settings** (`/ip/firewall/connection/tracking`)
+  - Updating tracking behavior and timeouts can affect firewall state and NAT, so the write tool is dangerous and verifies the resulting settings.
+  - [x] `print` — `get_connection_tracking_settings`
+  - [x] `set` — `update_connection_tracking_settings`
+- [x] **Firewall Layer7 patterns** (`/ip/firewall/layer7-protocol`)
+  - Layer7 regular expressions are case-insensitive and resource-intensive; use narrower firewall matchers and account for both traffic directions.
+  - [x] `add` — `create_layer7_pattern`
+  - [x] `print` — `list_layer7_patterns`, `get_layer7_pattern`
+  - [x] `set` — `update_layer7_pattern`
+  - [x] `remove` — `remove_layer7_pattern`
+- [x] **Firewall service helpers** (`/ip/firewall/service-port`)
+  - The RouterOS 7.25 manual documents built-in helper entries with editable ports and SIP settings; helper names are read-only and entries are not user-created. This menu replaces the older separate helper menu.
+  - [x] `print` — `list_firewall_service_ports`, `get_firewall_service_port`
+  - [x] `set` — `update_firewall_service_port`
+  - [x] `enable` — `enable_firewall_service_port`
+  - [x] `disable` — `disable_firewall_service_port`
 - [x] **IPv4 routes** (`/ip/route`)
   - Route creation, listing, update, removal, enable/disable and path check are exposed. Dedicated routing tables and routing rules are not.
   - [x] `add` — `add_route`, `add_default_route`, `add_blackhole_route`
@@ -449,15 +473,17 @@ it does not prove runtime correctness on every RouterOS version.
   - [x] `print` — `list_dhcpv6_bindings`
   - [ ] `remove` — not implemented
   - [ ] `make-static` — not implemented
-- [x] **IPv6 firewall filter** (`/ipv6/firewall/filter`)
+- [ ] **IPv6 firewall filter** (`/ipv6/firewall/filter`)
   - IPv6 here is NAT-free, so connection-nat-state is intentionally not exposed. Advanced matchers and action options not exposed by the tools are recorded in accepted_gaps.
-  - [x] `add` — `create_ipv6_filter_rule`
+  - [ ] `add` — `create_ipv6_filter_rule` — partial
   - [x] `print` — `list_ipv6_filter_rules`, `get_ipv6_filter_rule`
-  - [x] `set` — `update_ipv6_filter_rule`
+  - [ ] `set` — `update_ipv6_filter_rule` — partial
   - [x] `remove` — `remove_ipv6_filter_rule`
   - [x] `enable` — `enable_ipv6_filter_rule`
   - [x] `disable` — `disable_ipv6_filter_rule`
   - [x] `move` — `move_ipv6_filter_rule`
+  - [x] `reset-counters` — `reset_ipv6_filter_rule_counters`
+  - [x] `reset-counters-all` — `reset_all_ipv6_filter_counters`
 - [x] **IPv6 raw firewall** (`/ipv6/firewall/raw`)
   - Rules run before connection tracking. The IPv4 ttl matcher is hop-limit here.
   - [x] `add` — `create_ipv6_raw_rule`
@@ -472,6 +498,9 @@ it does not prove runtime correctness on every RouterOS version.
   - [x] `print` — `list_address_list_entries`, `get_address_list_entry`
   - [x] `set` — `update_address_list_entry`, `enable_address_list_entry`, `disable_address_list_entry`
   - [x] `remove` — `remove_address_list_entry`
+- [ ] **IPv6 connection tracking** (`/ipv6/firewall/connection`)
+  - Connection entries are read-only; use the family selector on the connection-list tool.
+  - [ ] `print` — `list_firewall_connections` — partial
 - [x] **IPv6 neighbors** (`/ipv6/neighbor`)
   - Read-only view.
   - [x] `print` — `list_ipv6_neighbors`
@@ -696,9 +725,7 @@ These tools do not map to a single RouterOS menu command.
 | `/tool/e-mail` | Email sending is out of scope. |
 | `/system/ups` | UPS monitoring is out of scope. |
 | `/system/watchdog` | Watchdog configuration is out of scope. |
-| `/ip/firewall/layer7-protocol` | Layer 7 matcher management is out of scope. |
-| `/ip/firewall/service-port` | Service-port helper management is out of scope. |
-| `/ip/firewall/helper` | Firewall helper management is out of scope. |
+| `/ip/firewall/helper` | RouterOS 7.25 documents service helpers under /ip/firewall/service-port; it does not define a separate /ip/firewall/helper menu. |
 | `/ipv6/firewall/nat` | IPv6 NAT is out of scope. |
 | `/interface/detect-internet` | Detect Internet is out of scope. |
 | `/tool/graphing` | Graphing is out of scope. |
@@ -761,15 +788,9 @@ These tools do not map to a single RouterOS menu command.
 | `/interface/wifi/wps-push-button` | Wi-Fi WPS push-button operation is not exposed. |
 | `/ip/dhcp-server/lease/check-status` | Lease status check is an operational command; not exposed. |
 | `/ip/dhcp-server/lease/send-reconfigure` | Lease reconfigure is an operational command; not exposed. |
-| `/ip/firewall/filter/reset-counters` | Firewall counter reset is an operational command; not exposed. |
-| `/ip/firewall/filter/reset-counters-all` | Firewall counter reset is an operational command; not exposed. |
-| `/ip/firewall/nat/reset-counters` | NAT counter reset is an operational command; not exposed. |
-| `/ip/firewall/nat/reset-counters-all` | NAT counter reset is an operational command; not exposed. |
 | `/ip/ipsec/active-peers/kill-connections` | Killing IPsec connections is destructive; not exposed. |
 | `/ip/ipsec/installed-sa/flush` | Flushing installed SAs is destructive; not exposed. |
 | `/ipv6/dhcp-server/binding/send-reconfigure` | Binding reconfigure is an operational command; not exposed. |
-| `/ipv6/firewall/filter/reset-counters` | Firewall counter reset is an operational command; not exposed. |
-| `/ipv6/firewall/filter/reset-counters-all` | Firewall counter reset is an operational command; not exposed. |
 | `/queue/simple/reset-counters` | Queue counter reset is an operational command; not exposed. |
 | `/queue/simple/reset-counters-all` | Queue counter reset is an operational command; not exposed. |
 | `/queue/tree/reset-counters` | Queue counter reset is an operational command; not exposed. |

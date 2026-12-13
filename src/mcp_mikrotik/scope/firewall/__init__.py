@@ -2,9 +2,13 @@
 
 from . import (  # noqa: F401
     address_list,
+    connection,
     filter,
     ipv6_filter,
     ipv6_raw,
+    layer7,
+    mangle,
     nat,
     raw,
+    service_port,
 )

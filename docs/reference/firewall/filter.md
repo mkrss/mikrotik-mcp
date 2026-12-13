@@ -4,7 +4,8 @@
 Creates a firewall filter rule on MikroTik device.
 - Parameters:
   - `chain` (required): Chain type ("input", "forward", "output")
-  - `action` (required): Action type
+  - `action` (required): `accept`, `drop`, `reject`, `jump`, `log`, `passthrough`,
+    `return`, `tarpit`, `fasttrack-connection`, `add-src-to-address-list` or `add-dst-to-address-list`
   - `src_address` (optional): Source address
   - `dst_address` (optional): Destination address
   - `src_port` (optional): Source port
@@ -16,8 +17,22 @@ Creates a firewall filter rule on MikroTik device.
   - `out_interface_list` (optional): Output interface list
   - `connection_state` (optional): Connection state
   - `connection_nat_state` (optional): Connection NAT state
+  - `connection_mark` / `packet_mark` (optional): Existing RouterOS marks to match
+  - `src_address_type` / `dst_address_type` (optional): Address type matcher
+  - `dscp`, `packet_size`, `time`, `tcp_mss`, `ttl`, `tos` (optional): Common packet/header matchers
+  - `content`, `layer7_protocol`, `tls_host`, `src_mac_address` (optional): Payload and host matchers
+  - `connection_bytes`, `connection_limit`, `connection_rate`, `dst_limit` (optional): Connection and rate matchers
+  - `connection_type`, `icmp_options`, `ipsec_policy`, `ipv4_options` (optional): Connection helper, ICMP, IPsec policy, and IPv4 header matchers
+  - `fragment` (optional): Match fragmented IPv4 packets
+  - `ingress_priority`, `priority` (optional): Packet priority matchers, each from 0 to 63
+  - `port` (optional): Match either source or destination port
+  - `per_connection_classifier`, `nth`, `random` (optional): Traffic distribution matchers
   - `src_address_list` (optional): Source address list
   - `dst_address_list` (optional): Destination address list
+  - `jump_target` (optional): Required for `action="jump"`
+  - `reject_with` (optional): Reject response mode
+  - `address_list` / `address_list_timeout` (optional): Parameters for address-list actions
+  - `hw_offload` (optional): FastTrack hardware offload setting
   - `limit` (optional): Rate limit
   - `tcp_flags` (optional): TCP flags
   - `comment` (optional): Description
@@ -42,6 +57,7 @@ Lists firewall filter rules on MikroTik device.
   - `disabled_only` (optional): Show only disabled rules
   - `invalid_only` (optional): Show only invalid rules
   - `dynamic_only` (optional): Show only dynamic rules
+  - `stats` (optional): Include packet and byte counters
 - Example:
   ```
   list_filter_rules(chain_filter="input")
@@ -102,6 +118,13 @@ Disables a firewall filter rule.
   ```
   disable_filter_rule(rule_id="*1")
   ```
+
+#### Counter tools
+
+- `reset_filter_rule_counters(rule_id)` resets one rule's counters.
+- `reset_all_filter_counters()` resets counters for every rule in the IPv4 filter table.
+
+Both reset tools are destructive operations. Use `list_filter_rules(stats=true)` to inspect packet and byte counters.
 
 #### `create_basic_firewall_setup`
 Creates a basic firewall setup with common security rules.

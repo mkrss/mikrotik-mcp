@@ -92,6 +92,9 @@ sections:
       - /ip/firewall/mangle
       - /ip/firewall/raw
       - /ip/firewall/connection
+      - /ip/firewall/connection/tracking
+      - /ip/firewall/layer7-protocol
+      - /ip/firewall/service-port
       - /ip/route
       - /ip/route/cache
       - /ip/arp
@@ -117,6 +120,7 @@ sections:
       - /ipv6/firewall/filter
       - /ipv6/firewall/raw
       - /ipv6/firewall/address-list
+      - /ipv6/firewall/connection
       - /ipv6/neighbor
 
   - title: Queues
@@ -1065,113 +1069,40 @@ menus:
   /ip/firewall/filter:
     title: IPv4 firewall filter
     section: IP
-    notes: >-
-      The IPv4 create_filter_rule action list includes jump but the tool has no
-      jump_target parameter; the IPv6 tool does. Action is otherwise covered.
-      Advanced matchers and action options not exposed by the tools are
-      recorded in accepted_gaps.
+    notes: Advanced matchers and action options not exposed by the tools are recorded in accepted_gaps.
     commands:
       add:
         status: partial
         tools: [create_filter_rule]
-        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, connection-state, connection-nat-state, src-address-list, dst-address-list, limit, tcp-flags, comment, disabled, log, log-prefix, place-before]
+        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, port, in-interface, out-interface, in-interface-list, out-interface-list, connection-state, connection-nat-state, connection-mark, packet-mark, src-address-type, dst-address-type, dscp, packet-size, time, tcp-mss, ttl, tos, content, layer7-protocol, tls-host, src-mac-address, connection-bytes, connection-limit, connection-rate, connection-type, dst-limit, fragment, icmp-options, ingress-priority, ipsec-policy, ipv4-options, priority, per-connection-classifier, nth, random, jump-target, reject-with, address-list, address-list-timeout, hw-offload, src-address-list, dst-address-list, limit, tcp-flags, comment, disabled, log, log-prefix, place-before]
         accepted_gaps:
-          - address-list
-          - address-list-timeout
-          - connection-bytes
-          - connection-limit
-          - connection-mark
-          - connection-rate
-          - connection-type
-          - content
-          - dscp
-          - dst-address-type
-          - dst-limit
-          - fragment
           - hotspot
-          - hw-offload
-          - icmp-options
           - in-bridge-port
           - in-bridge-port-list
-          - ingress-priority
-          - ipsec-policy
-          - ipv4-options
-          - jump-target
-          - layer7-protocol
-          - nth
           - out-bridge-port
           - out-bridge-port-list
           - p2p
-          - packet-mark
-          - packet-size
-          - per-connection-classifier
-          - port
-          - priority
           - psd
-          - random
           - realm
-          - reject-with
           - routing-mark
-          - src-address-type
-          - src-mac-address
-          - tcp-mss
-          - time
-          - tls-host
-          - tos
-          - ttl
-        notes: jump_target is missing for action="jump".
       print:
         status: implemented
         tools: [list_filter_rules, get_filter_rule]
-        params: [chain, action, src-address, dst-address, protocol, in-interface, out-interface, disabled, invalid, dynamic]
+        params: [chain, action, src-address, dst-address, protocol, in-interface, out-interface, disabled, invalid, dynamic, stats]
       set:
-        status: implemented
+        status: partial
         tools: [update_filter_rule]
-        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, connection-state, connection-nat-state, src-address-list, dst-address-list, limit, tcp-flags, comment, disabled, log, log-prefix]
+        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, port, in-interface, out-interface, in-interface-list, out-interface-list, connection-state, connection-nat-state, connection-mark, packet-mark, src-address-type, dst-address-type, dscp, packet-size, time, tcp-mss, ttl, tos, content, layer7-protocol, tls-host, src-mac-address, connection-bytes, connection-limit, connection-rate, connection-type, dst-limit, fragment, icmp-options, ingress-priority, ipsec-policy, ipv4-options, priority, per-connection-classifier, nth, random, jump-target, reject-with, address-list, address-list-timeout, hw-offload, src-address-list, dst-address-list, limit, tcp-flags, comment, disabled, log, log-prefix]
         accepted_gaps:
-          - address-list
-          - address-list-timeout
-          - connection-bytes
-          - connection-limit
-          - connection-mark
-          - connection-rate
-          - connection-type
-          - content
-          - dscp
-          - dst-address-type
-          - dst-limit
-          - fragment
           - hotspot
-          - hw-offload
-          - icmp-options
           - in-bridge-port
           - in-bridge-port-list
-          - ingress-priority
-          - ipsec-policy
-          - ipv4-options
-          - jump-target
-          - layer7-protocol
-          - nth
           - out-bridge-port
           - out-bridge-port-list
           - p2p
-          - packet-mark
-          - packet-size
-          - per-connection-classifier
-          - port
-          - priority
           - psd
-          - random
           - realm
-          - reject-with
           - routing-mark
-          - src-address-type
-          - src-mac-address
-          - tcp-mss
-          - time
-          - tls-host
-          - tos
-          - ttl
       remove:
         status: implemented
         tools: [remove_filter_rule]
@@ -1184,127 +1115,77 @@ menus:
       disable:
         status: implemented
         tools: [disable_filter_rule]
+      reset-counters:
+        status: implemented
+        tools: [reset_filter_rule_counters]
+        params: [id]
+      reset-counters-all:
+        status: implemented
+        tools: [reset_all_filter_counters]
 
   /ip/firewall/nat:
     title: IPv4 NAT
     section: IP
     commands:
       add:
-        status: implemented
+        status: partial
         tools: [create_nat_rule]
-        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, to-addresses, to-ports, comment, disabled, log, log-prefix, place-before]
+        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, src-address-list, dst-address-list, src-address-type, dst-address-type, connection-mark, connection-state, connection-nat-state, connection-limit, connection-bytes, connection-rate, dscp, dst-limit, layer7-protocol, limit, packet-size, packet-mark, src-mac-address, tcp-mss, time, tos, ttl, jump-target, address-list, address-list-timeout, to-addresses, to-ports, randomise-ports, same-not-by-dst, socks5-server, socks5-port, socksify-service, comment, disabled, log, log-prefix, place-before]
         accepted_gaps:
-          - address-list
-          - address-list-timeout
-          - connection-bytes
-          - connection-limit
-          - connection-mark
-          - connection-rate
           - connection-type
           - content
-          - dscp
-          - dst-address-list
-          - dst-address-type
-          - dst-limit
           - fragment
           - hotspot
           - icmp-options
           - in-bridge-port
           - in-bridge-port-list
-          - in-interface-list
           - ingress-priority
           - ipsec-policy
           - ipv4-options
-          - jump-target
-          - layer7-protocol
-          - limit
           - nth
           - out-bridge-port
           - out-bridge-port-list
-          - out-interface-list
-          - packet-mark
-          - packet-size
           - per-connection-classifier
           - port
           - priority
           - psd
           - random
-          - randomise-ports
           - realm
           - routing-mark
-          - same-not-by-dst
-          - socks5-port
-          - socks5-server
-          - socksify-service
-          - src-address-list
-          - src-address-type
-          - src-mac-address
-          - tcp-mss
-          - time
-          - tos
-          - ttl
         notes: >-
-          action is a free string in the schema; the implementation validates it
-          per chain. Advanced matchers and action options not exposed by the
-          tool are recorded in accepted_gaps.
+          The tool supports the four RouterOS 7 chains and documented NAT
+          actions. Advanced matchers not exposed by the tool are recorded in
+          accepted_gaps.
       print:
         status: implemented
         tools: [list_nat_rules, get_nat_rule]
-        params: [chain, action, src-address, dst-address, protocol, in-interface, out-interface, disabled, invalid]
+        params: [chain, action, src-address, dst-address, protocol, in-interface, out-interface, disabled, invalid, stats]
       set:
-        status: implemented
+        status: partial
         tools: [update_nat_rule]
-        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, to-addresses, to-ports, comment, disabled, log, log-prefix]
+        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, src-address-list, dst-address-list, src-address-type, dst-address-type, connection-mark, connection-state, connection-nat-state, connection-limit, connection-bytes, connection-rate, dscp, dst-limit, layer7-protocol, limit, packet-size, packet-mark, src-mac-address, tcp-mss, time, tos, ttl, jump-target, address-list, address-list-timeout, to-addresses, to-ports, randomise-ports, same-not-by-dst, socks5-server, socks5-port, socksify-service, comment, disabled, log, log-prefix]
         accepted_gaps:
-          - address-list
-          - address-list-timeout
-          - connection-bytes
-          - connection-limit
-          - connection-mark
-          - connection-rate
           - connection-type
           - content
-          - dscp
-          - dst-address-list
-          - dst-address-type
-          - dst-limit
           - fragment
           - hotspot
           - icmp-options
           - in-bridge-port
           - in-bridge-port-list
-          - in-interface-list
           - ingress-priority
           - ipsec-policy
           - ipv4-options
-          - jump-target
-          - layer7-protocol
-          - limit
           - nth
           - out-bridge-port
           - out-bridge-port-list
-          - out-interface-list
-          - packet-mark
-          - packet-size
           - per-connection-classifier
           - port
           - priority
           - psd
           - random
-          - randomise-ports
           - realm
           - routing-mark
-          - same-not-by-dst
-          - socks5-port
-          - socks5-server
-          - socksify-service
-          - src-address-list
-          - src-address-type
-          - src-mac-address
-          - tcp-mss
-          - time
-          - tos
-          - ttl
+        notes: Advanced matchers not exposed by the tool are recorded in accepted_gaps.
       remove:
         status: implemented
         tools: [remove_nat_rule]
@@ -1317,6 +1198,61 @@ menus:
       disable:
         status: implemented
         tools: [disable_nat_rule]
+      reset-counters:
+        status: implemented
+        tools: [reset_nat_rule_counters]
+        params: [id]
+      reset-counters-all:
+        status: implemented
+        tools: [reset_all_nat_counters]
+
+  /ip/firewall/layer7-protocol:
+    title: Firewall Layer7 patterns
+    section: IP
+    notes: >-
+      Layer7 regular expressions are case-insensitive and resource-intensive;
+      use narrower firewall matchers and account for both traffic directions.
+    manual_paths: [/ip/firewall/layer7-protocol]
+    commands:
+      add:
+        status: implemented
+        tools: [create_layer7_pattern]
+        params: [name, regexp]
+      print:
+        status: implemented
+        tools: [list_layer7_patterns, get_layer7_pattern]
+        params: [name, regexp]
+      set:
+        status: implemented
+        tools: [update_layer7_pattern]
+        params: [name, regexp]
+      remove:
+        status: implemented
+        tools: [remove_layer7_pattern]
+
+  /ip/firewall/service-port:
+    title: Firewall service helpers
+    section: IP
+    notes: >-
+      The RouterOS 7.25 manual documents built-in helper entries with editable
+      ports and SIP settings; helper names are read-only and entries are not
+      user-created. This menu replaces the older separate helper menu.
+    manual_paths: [/ip/firewall/service-port]
+    commands:
+      print:
+        status: implemented
+        tools: [list_firewall_service_ports, get_firewall_service_port]
+        params: [name, ports, sip-direct-media, sip-timeout]
+      set:
+        status: implemented
+        tools: [update_firewall_service_port]
+        params: [ports, sip-direct-media, sip-timeout]
+      enable:
+        status: implemented
+        tools: [enable_firewall_service_port]
+      disable:
+        status: implemented
+        tools: [disable_firewall_service_port]
 
   /ip/firewall/address-list:
     title: IPv4 address list
@@ -1342,16 +1278,38 @@ menus:
   /ip/firewall/mangle:
     title: Mangle
     section: IP
-    notes: Not implemented.
     commands:
       add:
-        status: planned
+        status: implemented
+        tools: [create_mangle_rule]
+        params: [chain, action, src-address, dst-address, src-port, dst-port, port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, in-bridge-port, out-bridge-port, in-bridge-port-list, out-bridge-port-list, src-address-list, dst-address-list, src-address-type, dst-address-type, connection-state, connection-nat-state, connection-mark, connection-type, connection-bytes, connection-limit, connection-rate, packet-mark, routing-mark, tcp-flags, tcp-mss, icmp-options, ipv4-options, fragment, dscp, tos, ttl, packet-size, content, layer7-protocol, p2p, hotspot, psd, limit, dst-limit, time, random, nth, per-connection-classifier, src-mac-address, ingress-priority, priority, ipsec-policy, realm, tls-host, jump-target, new-packet-mark, new-connection-mark, new-routing-mark, new-mss, new-dscp, new-priority, new-ttl, address-list, address-list-timeout, sniff-target, sniff-target-port, sniff-id, route-dst, passthrough, comment, disabled, log, log-prefix, place-before]
       print:
-        status: planned
+        status: implemented
+        tools: [list_mangle_rules, get_mangle_rule]
+        params: [chain, action, comment, disabled, invalid, dynamic, stats]
       set:
-        status: planned
+        status: implemented
+        tools: [update_mangle_rule]
+        params: [chain, action, src-address, dst-address, src-port, dst-port, port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, in-bridge-port, out-bridge-port, in-bridge-port-list, out-bridge-port-list, src-address-list, dst-address-list, src-address-type, dst-address-type, connection-state, connection-nat-state, connection-mark, connection-type, connection-bytes, connection-limit, connection-rate, packet-mark, routing-mark, tcp-flags, tcp-mss, icmp-options, ipv4-options, fragment, dscp, tos, ttl, packet-size, content, layer7-protocol, p2p, hotspot, psd, limit, dst-limit, time, random, nth, per-connection-classifier, src-mac-address, ingress-priority, priority, ipsec-policy, realm, tls-host, jump-target, new-packet-mark, new-connection-mark, new-routing-mark, new-mss, new-dscp, new-priority, new-ttl, address-list, address-list-timeout, sniff-target, sniff-target-port, sniff-id, route-dst, passthrough, comment, disabled, log, log-prefix]
       remove:
-        status: planned
+        status: implemented
+        tools: [remove_mangle_rule]
+      move:
+        status: implemented
+        tools: [move_mangle_rule]
+      enable:
+        status: implemented
+        tools: [enable_mangle_rule]
+      disable:
+        status: implemented
+        tools: [disable_mangle_rule]
+      reset-counters:
+        status: implemented
+        tools: [reset_mangle_rule_counters]
+        params: [id]
+      reset-counters-all:
+        status: implemented
+        tools: [reset_all_mangle_counters]
 
   /ip/firewall/raw:
     title: Raw firewall
@@ -1387,10 +1345,44 @@ menus:
   /ip/firewall/connection:
     title: Connection tracking
     section: IP
-    notes: Not implemented.
+    notes: >-
+      Connection entries are read-only. The tool filters common address/port,
+      state, mark and status properties; less common protocol fields remain gaps.
+    manual_paths: [/ip/firewall/connection]
     commands:
       print:
-        status: planned
+        status: partial
+        tools: [list_firewall_connections]
+        params: [protocol, src-address, src-port, dst-address, dst-port, tcp-state, connection-mark, srcnat, dstnat, seen-reply, assured, fasttrack, hw-offload, uses-helper]
+        accepted_gaps: [reply-src-address, reply-src-port, reply-dst-address, reply-dst-port, icmp-type, icmp-code, icmp-id, gre-protocol, gre-version, gre-key, connection-type, timeout, confirmed, dying, orig-packets, orig-bytes, orig-fasttrack-packets, orig-fasttrack-bytes, repl-packets, repl-bytes, repl-fasttrack-packets, repl-fasttrack-bytes, orig-rate, repl-rate]
+
+  /ipv6/firewall/connection:
+    title: IPv6 connection tracking
+    section: IPv6
+    notes: Connection entries are read-only; use the family selector on the connection-list tool.
+    allow_missing_manual: true
+    commands:
+      print:
+        status: partial
+        tools: [list_firewall_connections]
+        params: [protocol, src-address, src-port, dst-address, dst-port, tcp-state, connection-mark, srcnat, dstnat, seen-reply, assured, fasttrack, hw-offload, uses-helper]
+        accepted_gaps: [reply-src-address, reply-src-port, reply-dst-address, reply-dst-port, icmp-type, icmp-code, icmp-id, gre-protocol, gre-version, gre-key, connection-type, timeout, confirmed, dying, orig-packets, orig-bytes, orig-fasttrack-packets, orig-fasttrack-bytes, repl-packets, repl-bytes, repl-fasttrack-packets, repl-fasttrack-bytes, orig-rate, repl-rate]
+
+  /ip/firewall/connection/tracking:
+    title: Connection tracking settings
+    section: IP
+    notes: >-
+      Updating tracking behavior and timeouts can affect firewall state and
+      NAT, so the write tool is dangerous and verifies the resulting settings.
+    manual_paths: [/ip/firewall/connection/tracking]
+    commands:
+      print:
+        status: implemented
+        tools: [get_connection_tracking_settings]
+      set:
+        status: implemented
+        tools: [update_connection_tracking_settings]
+        params: [enabled, tcp-syn-sent-timeout, tcp-syn-received-timeout, tcp-established-timeout, tcp-fin-wait-timeout, tcp-close-wait-timeout, tcp-last-ack-timeout, tcp-time-wait-timeout, tcp-close-timeout, tcp-max-retrans-timeout, tcp-unacked-timeout, loose-tcp-tracking, liberal-tcp-tracking, udp-timeout, udp-stream-timeout, icmp-timeout, generic-timeout]
 
   /ip/route:
     title: IPv4 routes
@@ -1621,85 +1613,41 @@ menus:
       are recorded in accepted_gaps.
     commands:
       add:
-        status: implemented
+        status: partial
         tools: [create_ipv6_filter_rule]
-        params: [chain, action, jump-target, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, connection-state, src-address-list, dst-address-list, src-address-type, dst-address-type, icmp-options, hop-limit, headers, limit, tcp-flags, comment, disabled, log, log-prefix, place-before]
+        params: [chain, action, jump-target, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, connection-state, connection-mark, packet-mark, connection-bytes, connection-limit, connection-rate, src-address-list, dst-address-list, src-address-type, dst-address-type, icmp-options, hop-limit, headers, dscp, packet-size, time, tcp-mss, tos, tls-host, content, src-mac-address, priority, ingress-priority, ipsec-policy, dst-limit, reject-with, address-list, address-list-timeout, limit, tcp-flags, comment, disabled, log, log-prefix, place-before]
         accepted_gaps:
-          - address-list
-          - address-list-timeout
-          - connection-bytes
-          - connection-limit
-          - connection-mark
           - connection-nat-state
-          - connection-rate
           - connection-type
-          - content
-          - dscp
-          - dst-limit
           - in-bridge-port
           - in-bridge-port-list
-          - in-interface-list
-          - ingress-priority
-          - ipsec-policy
           - nth
           - out-bridge-port
           - out-bridge-port-list
-          - out-interface-list
-          - packet-mark
-          - packet-size
           - per-connection-classifier
           - port
-          - priority
           - random
-          - reject-with
           - routing-mark
-          - src-mac-address
-          - tcp-mss
-          - time
-          - tls-host
-          - tos
       print:
         status: implemented
         tools: [list_ipv6_filter_rules, get_ipv6_filter_rule]
-        params: [chain, action, src-address, dst-address, protocol, in-interface, out-interface, disabled, invalid, dynamic]
+        params: [chain, action, src-address, dst-address, protocol, in-interface, out-interface, disabled, invalid, dynamic, stats]
       set:
-        status: implemented
+        status: partial
         tools: [update_ipv6_filter_rule]
-        params: [chain, action, jump-target, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, connection-state, src-address-list, dst-address-list, src-address-type, dst-address-type, icmp-options, hop-limit, headers, limit, tcp-flags, comment, disabled, log, log-prefix]
+        params: [chain, action, jump-target, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, connection-state, connection-mark, packet-mark, connection-bytes, connection-limit, connection-rate, src-address-list, dst-address-list, src-address-type, dst-address-type, icmp-options, hop-limit, headers, dscp, packet-size, time, tcp-mss, tos, tls-host, content, src-mac-address, priority, ingress-priority, ipsec-policy, dst-limit, reject-with, address-list, address-list-timeout, limit, tcp-flags, comment, disabled, log, log-prefix]
         accepted_gaps:
-          - address-list
-          - address-list-timeout
-          - connection-bytes
-          - connection-limit
-          - connection-mark
           - connection-nat-state
-          - connection-rate
           - connection-type
-          - content
-          - dscp
-          - dst-limit
           - in-bridge-port
           - in-bridge-port-list
-          - in-interface-list
-          - ingress-priority
-          - ipsec-policy
           - nth
           - out-bridge-port
           - out-bridge-port-list
-          - out-interface-list
-          - packet-mark
-          - packet-size
           - per-connection-classifier
           - port
-          - priority
           - random
-          - reject-with
           - routing-mark
-          - src-mac-address
-          - tcp-mss
-          - time
-          - tls-host
-          - tos
       remove:
         status: implemented
         tools: [remove_ipv6_filter_rule]
@@ -1712,6 +1660,13 @@ menus:
       disable:
         status: implemented
         tools: [disable_ipv6_filter_rule]
+      reset-counters:
+        status: implemented
+        tools: [reset_ipv6_filter_rule_counters]
+        params: [id]
+      reset-counters-all:
+        status: implemented
+        tools: [reset_all_ipv6_filter_counters]
 
   /ipv6/firewall/raw:
     title: IPv6 raw firewall
@@ -2997,12 +2952,10 @@ excluded:
     reason: UPS monitoring is out of scope.
   - menu: /system/watchdog
     reason: Watchdog configuration is out of scope.
-  - menu: /ip/firewall/layer7-protocol
-    reason: Layer 7 matcher management is out of scope.
-  - menu: /ip/firewall/service-port
-    reason: Service-port helper management is out of scope.
   - menu: /ip/firewall/helper
-    reason: Firewall helper management is out of scope.
+    reason: >-
+      RouterOS 7.25 documents service helpers under /ip/firewall/service-port;
+      it does not define a separate /ip/firewall/helper menu.
   - menu: /ipv6/firewall/nat
     reason: IPv6 NAT is out of scope.
   - menu: /interface/detect-internet
@@ -3129,24 +3082,12 @@ excluded:
     reason: Lease status check is an operational command; not exposed.
   - menu: /ip/dhcp-server/lease/send-reconfigure
     reason: Lease reconfigure is an operational command; not exposed.
-  - menu: /ip/firewall/filter/reset-counters
-    reason: Firewall counter reset is an operational command; not exposed.
-  - menu: /ip/firewall/filter/reset-counters-all
-    reason: Firewall counter reset is an operational command; not exposed.
-  - menu: /ip/firewall/nat/reset-counters
-    reason: NAT counter reset is an operational command; not exposed.
-  - menu: /ip/firewall/nat/reset-counters-all
-    reason: NAT counter reset is an operational command; not exposed.
   - menu: /ip/ipsec/active-peers/kill-connections
     reason: Killing IPsec connections is destructive; not exposed.
   - menu: /ip/ipsec/installed-sa/flush
     reason: Flushing installed SAs is destructive; not exposed.
   - menu: /ipv6/dhcp-server/binding/send-reconfigure
     reason: Binding reconfigure is an operational command; not exposed.
-  - menu: /ipv6/firewall/filter/reset-counters
-    reason: Firewall counter reset is an operational command; not exposed.
-  - menu: /ipv6/firewall/filter/reset-counters-all
-    reason: Firewall counter reset is an operational command; not exposed.
   - menu: /queue/simple/reset-counters
     reason: Queue counter reset is an operational command; not exposed.
   - menu: /queue/simple/reset-counters-all

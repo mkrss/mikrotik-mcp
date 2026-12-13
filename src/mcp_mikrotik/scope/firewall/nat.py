@@ -1,3 +1,4 @@
+import re
 from typing import Literal, Optional
 from mcp.server.mcpserver import Context
 from ...connector import execute_mikrotik_command
@@ -5,12 +6,29 @@ from .._shared.quoting import ros_quoted
 from ...app import mcp, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, annotate
 from .._shared.selectors import _ID_RE, resolve_item_id, item_count, item_at_position, move_to_position, has_item_rows
 from .._shared.results import refused, no_such_item
+from ._counters import reset_all_counters, reset_rule_counters
+
+NatChain = Literal["srcnat", "dstnat", "input", "output"]
+NatAction = Literal[
+    "accept", "jump", "return", "log", "passthrough", "add-src-to-address-list",
+    "add-dst-to-address-list", "src-nat", "masquerade", "dst-nat", "redirect", "same",
+    "netmap", "endpoint-independent-nat", "socksify",
+]
+_NAT_TOKEN_RE = re.compile(r"^[A-Za-z0-9_.*:/,!+%=-]+$")
+
+
+def _nat_option(field: str, value: str, quoted: bool = False) -> str:
+    if quoted:
+        return f'{field}="{ros_quoted(value)}"'
+    if not _NAT_TOKEN_RE.fullmatch(value):
+        raise ValueError(f"Invalid value for {field}.")
+    return f"{field}={value}"
 
 @mcp.tool(name="create_nat_rule", annotations=annotate(WRITE, "Create NAT Rule"))
 async def mikrotik_create_nat_rule(
     ctx: Context,
-    chain: Literal["srcnat", "dstnat"],
-    action: str,
+    chain: NatChain,
+    action: NatAction,
     src_address: Optional[str] = None,
     dst_address: Optional[str] = None,
     src_port: Optional[str] = None,
@@ -18,8 +36,39 @@ async def mikrotik_create_nat_rule(
     protocol: Optional[str] = None,
     in_interface: Optional[str] = None,
     out_interface: Optional[str] = None,
+    in_interface_list: Optional[str] = None,
+    out_interface_list: Optional[str] = None,
+    src_address_list: Optional[str] = None,
+    dst_address_list: Optional[str] = None,
+    src_address_type: Optional[str] = None,
+    dst_address_type: Optional[str] = None,
+    connection_mark: Optional[str] = None,
+    connection_state: Optional[str] = None,
+    connection_nat_state: Optional[str] = None,
+    connection_limit: Optional[str] = None,
+    connection_bytes: Optional[str] = None,
+    connection_rate: Optional[str] = None,
+    dscp: Optional[str] = None,
+    dst_limit: Optional[str] = None,
+    layer7_protocol: Optional[str] = None,
+    limit: Optional[str] = None,
+    packet_size: Optional[str] = None,
+    packet_mark: Optional[str] = None,
+    src_mac_address: Optional[str] = None,
+    tcp_mss: Optional[str] = None,
+    time: Optional[str] = None,
+    tos: Optional[str] = None,
+    ttl: Optional[str] = None,
+    jump_target: Optional[str] = None,
+    address_list: Optional[str] = None,
+    address_list_timeout: Optional[str] = None,
     to_addresses: Optional[str] = None,
     to_ports: Optional[str] = None,
+    randomise_ports: Optional[bool] = None,
+    same_not_by_dst: Optional[bool] = None,
+    socks5_server: Optional[str] = None,
+    socks5_port: Optional[str] = None,
+    socksify_service: Optional[str] = None,
     comment: Optional[str] = None,
     disabled: bool = False,
     log: bool = False,
@@ -27,7 +76,7 @@ async def mikrotik_create_nat_rule(
     place_before: Optional[str] = None,
     device: Optional[str] = None
 ) -> str:
-    """Creates a NAT rule (srcnat or dstnat) on the MikroTik device.
+    """Creates a NAT rule in one of the four RouterOS v7 chains on the MikroTik device.
 
     Notes:
         to_addresses: single IP or range e.g. "10.0.0.1" or "10.0.0.1-10.0.0.10"
@@ -36,17 +85,58 @@ async def mikrotik_create_nat_rule(
     """
     await ctx.info(f"Creating NAT rule: chain={chain}, action={action}")
 
-    # Validate action based on chain
-    srcnat_actions = ["accept", "drop", "masquerade", "src-nat", "same", "netmap", "jump", "return", "log", "passthrough"]
-    dstnat_actions = ["accept", "drop", "dst-nat", "jump", "return", "log", "passthrough", "redirect", "netmap", "same"]
-
+    srcnat_actions = {
+        "accept", "jump", "return", "log", "passthrough", "add-src-to-address-list",
+        "add-dst-to-address-list", "src-nat", "masquerade", "same", "netmap",
+        "endpoint-independent-nat", "socksify",
+    }
+    dstnat_actions = {
+        "accept", "jump", "return", "log", "passthrough", "add-src-to-address-list",
+        "add-dst-to-address-list", "dst-nat", "redirect", "same", "netmap",
+        "endpoint-independent-nat", "socksify",
+    }
     if chain == "srcnat" and action not in srcnat_actions:
-        return f"Error: Invalid action '{action}' for srcnat. Must be one of: {', '.join(srcnat_actions)}"
-    elif chain == "dstnat" and action not in dstnat_actions:
-        return f"Error: Invalid action '{action}' for dstnat. Must be one of: {', '.join(dstnat_actions)}"
+        return f"Error: Invalid action '{action}' for srcnat."
+    if chain == "dstnat" and action not in dstnat_actions:
+        return f"Error: Invalid action '{action}' for dstnat."
+
+    if action == "jump" and not jump_target:
+        return "jump_target is required when action='jump'."
+    if action in ("add-src-to-address-list", "add-dst-to-address-list") and not address_list:
+        return "address_list is required for an address-list action."
+    if action == "socksify" and not (socksify_service or (socks5_server and socks5_port)):
+        return "socksify requires socksify_service or both socks5_server and socks5_port."
 
     # Build the command
     cmd = f"/ip firewall nat add chain={chain} action={action}"
+
+    options = {
+        "in-interface-list": (in_interface_list, True), "out-interface-list": (out_interface_list, True),
+        "src-address-list": (src_address_list, True), "dst-address-list": (dst_address_list, True),
+        "src-address-type": (src_address_type, False), "dst-address-type": (dst_address_type, False),
+        "connection-mark": (connection_mark, True), "connection-state": (connection_state, False),
+        "connection-nat-state": (connection_nat_state, False), "connection-limit": (connection_limit, False),
+        "connection-bytes": (connection_bytes, False), "connection-rate": (connection_rate, False),
+        "dscp": (dscp, False), "dst-limit": (dst_limit, False),
+        "layer7-protocol": (layer7_protocol, True), "limit": (limit, False),
+        "packet-size": (packet_size, False), "src-mac-address": (src_mac_address, False),
+        "tcp-mss": (tcp_mss, False), "time": (time, False), "tos": (tos, False),
+        "ttl": (ttl, False),
+        "packet-mark": (packet_mark, True), "jump-target": (jump_target, True),
+        "address-list": (address_list, True), "address-list-timeout": (address_list_timeout, False),
+        "socks5-server": (socks5_server, False), "socks5-port": (socks5_port, False),
+        "socksify-service": (socksify_service, True),
+    }
+    try:
+        for field, (value, quoted) in options.items():
+            if value:
+                cmd += " " + _nat_option(field, value, quoted)
+    except ValueError as exc:
+        return str(exc)
+    if randomise_ports is not None:
+        cmd += f" randomise-ports={'yes' if randomise_ports else 'no'}"
+    if same_not_by_dst is not None:
+        cmd += f" same-not-by-dst={'yes' if same_not_by_dst else 'no'}"
 
     # Add optional parameters
     if src_address:
@@ -65,10 +155,10 @@ async def mikrotik_create_nat_rule(
         cmd += f" protocol={protocol}"
 
     if in_interface:
-        cmd += f' in-interface="{in_interface}"'
+        cmd += f' in-interface="{ros_quoted(in_interface)}"'
 
     if out_interface:
-        cmd += f' out-interface="{out_interface}"'
+        cmd += f' out-interface="{ros_quoted(out_interface)}"'
 
     if to_addresses:
         cmd += f" to-addresses={to_addresses}"
@@ -116,13 +206,14 @@ async def mikrotik_list_nat_rules(
     interface_filter: Optional[str] = None,
     disabled_only: bool = False,
     invalid_only: bool = False,
+    stats: bool = False,
     device: Optional[str] = None
 ) -> str:
     """Lists NAT rules on the MikroTik device."""
     await ctx.info(f"Listing NAT rules with filters: chain={chain_filter}, action={action_filter}")
 
     # Build the command
-    cmd = "/ip firewall nat print"
+    cmd = "/ip firewall nat print" + (" stats" if stats else "")
 
     # Add filters
     filters = []
@@ -152,7 +243,7 @@ async def mikrotik_list_nat_rules(
     if not result or result.strip() == "" or result.strip() == "no such item":
         return "No NAT rules found matching the criteria."
 
-    return f"NAT RULES:\n\n{result}"
+    return f"NAT RULES{' (STATS)' if stats else ''}:\n\n{result}"
 
 @mcp.tool(name="get_nat_rule", annotations=annotate(READ, "Get NAT Rule"))
 async def mikrotik_get_nat_rule(ctx: Context, rule_id: str, device: Optional[str] = None) -> str:
@@ -175,8 +266,8 @@ async def mikrotik_get_nat_rule(ctx: Context, rule_id: str, device: Optional[str
 async def mikrotik_update_nat_rule(
     ctx: Context,
     rule_id: str,
-    chain: Optional[str] = None,
-    action: Optional[str] = None,
+    chain: Optional[NatChain] = None,
+    action: Optional[NatAction] = None,
     src_address: Optional[str] = None,
     dst_address: Optional[str] = None,
     src_port: Optional[str] = None,
@@ -184,8 +275,39 @@ async def mikrotik_update_nat_rule(
     protocol: Optional[str] = None,
     in_interface: Optional[str] = None,
     out_interface: Optional[str] = None,
+    in_interface_list: Optional[str] = None,
+    out_interface_list: Optional[str] = None,
+    src_address_list: Optional[str] = None,
+    dst_address_list: Optional[str] = None,
+    src_address_type: Optional[str] = None,
+    dst_address_type: Optional[str] = None,
+    connection_mark: Optional[str] = None,
+    connection_state: Optional[str] = None,
+    connection_nat_state: Optional[str] = None,
+    connection_limit: Optional[str] = None,
+    connection_bytes: Optional[str] = None,
+    connection_rate: Optional[str] = None,
+    dscp: Optional[str] = None,
+    dst_limit: Optional[str] = None,
+    layer7_protocol: Optional[str] = None,
+    limit: Optional[str] = None,
+    packet_size: Optional[str] = None,
+    packet_mark: Optional[str] = None,
+    src_mac_address: Optional[str] = None,
+    tcp_mss: Optional[str] = None,
+    time: Optional[str] = None,
+    tos: Optional[str] = None,
+    ttl: Optional[str] = None,
+    jump_target: Optional[str] = None,
+    address_list: Optional[str] = None,
+    address_list_timeout: Optional[str] = None,
     to_addresses: Optional[str] = None,
     to_ports: Optional[str] = None,
+    randomise_ports: Optional[bool] = None,
+    same_not_by_dst: Optional[bool] = None,
+    socks5_server: Optional[str] = None,
+    socks5_port: Optional[str] = None,
+    socksify_service: Optional[str] = None,
     comment: Optional[str] = None,
     disabled: Optional[bool] = None,
     log: Optional[bool] = None,
@@ -201,6 +323,13 @@ async def mikrotik_update_nat_rule(
         Pass "" to clear an optional field.
     """
     await ctx.info(f"Updating NAT rule: rule_id={rule_id}")
+
+    if action == "jump" and not jump_target:
+        return "jump_target is required when action='jump'."
+    if action in ("add-src-to-address-list", "add-dst-to-address-list") and not address_list:
+        return "address_list is required for an address-list action."
+    if action == "socksify" and not (socksify_service or (socks5_server and socks5_port)):
+        return "socksify requires socksify_service or both socks5_server and socks5_port."
 
     # Build the command
     cmd = f"/ip firewall nat set {rule_id}"
@@ -240,12 +369,39 @@ async def mikrotik_update_nat_rule(
         if in_interface == "":
             updates.append("!in-interface")
         else:
-            updates.append(f'in-interface="{in_interface}"')
+            updates.append(f'in-interface="{ros_quoted(in_interface)}"')
     if out_interface is not None:
         if out_interface == "":
             updates.append("!out-interface")
         else:
-            updates.append(f'out-interface="{out_interface}"')
+            updates.append(f'out-interface="{ros_quoted(out_interface)}"')
+    optional_fields = {
+        "in-interface-list": (in_interface_list, True), "out-interface-list": (out_interface_list, True),
+        "src-address-list": (src_address_list, True), "dst-address-list": (dst_address_list, True),
+        "src-address-type": (src_address_type, False), "dst-address-type": (dst_address_type, False),
+        "connection-mark": (connection_mark, True), "connection-state": (connection_state, False),
+        "connection-nat-state": (connection_nat_state, False), "connection-limit": (connection_limit, False),
+        "connection-bytes": (connection_bytes, False), "connection-rate": (connection_rate, False),
+        "dscp": (dscp, False), "dst-limit": (dst_limit, False),
+        "layer7-protocol": (layer7_protocol, True), "limit": (limit, False),
+        "packet-size": (packet_size, False), "src-mac-address": (src_mac_address, False),
+        "tcp-mss": (tcp_mss, False), "time": (time, False), "tos": (tos, False),
+        "ttl": (ttl, False),
+        "packet-mark": (packet_mark, True), "jump-target": (jump_target, True),
+        "address-list": (address_list, True), "address-list-timeout": (address_list_timeout, False),
+        "socks5-server": (socks5_server, False), "socks5-port": (socks5_port, False),
+        "socksify-service": (socksify_service, True),
+    }
+    try:
+        for field, (value, quoted) in optional_fields.items():
+            if value is None:
+                continue
+            if value == "":
+                updates.append(f"!{field}")
+            else:
+                updates.append(_nat_option(field, value, quoted))
+    except ValueError as exc:
+        return str(exc)
     if to_addresses is not None:
         if to_addresses == "":
             updates.append("!to-addresses")
@@ -256,6 +412,10 @@ async def mikrotik_update_nat_rule(
             updates.append("!to-ports")
         else:
             updates.append(f"to-ports={to_ports}")
+    if randomise_ports is not None:
+        updates.append(f"randomise-ports={'yes' if randomise_ports else 'no'}")
+    if same_not_by_dst is not None:
+        updates.append(f"same-not-by-dst={'yes' if same_not_by_dst else 'no'}")
     if comment is not None:
         updates.append(f'comment="{ros_quoted(comment)}"')
     if disabled is not None:
@@ -347,3 +507,17 @@ async def mikrotik_enable_nat_rule(ctx: Context, rule_id: str, device: Optional[
 async def mikrotik_disable_nat_rule(ctx: Context, rule_id: str, device: Optional[str] = None) -> str:
     """Disables a NAT rule."""
     return await mikrotik_update_nat_rule(ctx, rule_id, disabled=True, device=device)
+
+
+@mcp.tool(name="reset_nat_rule_counters", annotations=annotate(DESTRUCTIVE, "Reset NAT Rule Counters"))
+async def mikrotik_reset_nat_rule_counters(ctx: Context, rule_id: str, device: Optional[str] = None) -> str:
+    """Resets packet and byte counters for one NAT rule."""
+    await ctx.info(f"Resetting NAT rule counters: rule_id={rule_id}")
+    return await reset_rule_counters("/ip firewall nat", "NAT", rule_id, ctx, device, execute_mikrotik_command)
+
+
+@mcp.tool(name="reset_all_nat_counters", annotations=annotate(DESTRUCTIVE, "Reset All NAT Counters"))
+async def mikrotik_reset_all_nat_counters(ctx: Context, device: Optional[str] = None) -> str:
+    """Resets packet and byte counters for every NAT rule."""
+    await ctx.info("Resetting all NAT rule counters")
+    return await reset_all_counters("/ip firewall nat", "NAT", ctx, device, execute_mikrotik_command)
