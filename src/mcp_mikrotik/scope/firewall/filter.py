@@ -34,6 +34,7 @@ async def mikrotik_create_filter_rule(
     src_port: Optional[str] = None,
     dst_port: Optional[str] = None,
     protocol: Optional[str] = None,
+    port: Optional[str] = None,
     in_interface: Optional[str] = None,
     out_interface: Optional[str] = None,
     in_interface_list: Optional[str] = None,
@@ -65,6 +66,9 @@ async def mikrotik_create_filter_rule(
     ipsec_policy: Optional[str] = None,
     ipv4_options: Optional[str] = None,
     priority: Optional[str] = None,
+    per_connection_classifier: Optional[str] = None,
+    nth: Optional[str] = None,
+    random: Optional[str] = None,
     jump_target: Optional[str] = None,
     reject_with: Optional[str] = None,
     address_list: Optional[str] = None,
@@ -93,14 +97,14 @@ async def mikrotik_create_filter_rule(
     await ctx.info(f"Creating firewall filter rule: chain={chain}, action={action}")
 
     has_match = any((
-        src_address, dst_address, src_port, dst_port, protocol,
+        src_address, dst_address, src_port, dst_port, protocol, port,
         in_interface, out_interface, connection_state, connection_nat_state,
         src_address_list, dst_address_list, limit, tcp_flags, connection_mark,
         packet_mark, src_address_type, dst_address_type, dscp, packet_size, time,
         tcp_mss, ttl, tos, content, layer7_protocol, tls_host, src_mac_address,
         connection_bytes, connection_limit, connection_rate, connection_type,
         fragment is not None, icmp_options, ingress_priority, ipsec_policy, ipv4_options,
-        priority, dst_limit,
+        priority, per_connection_classifier, nth, random, dst_limit,
     ))
     warning = "" if has_match else (
         f"WARNING: this rule has no match conditions - it matches ALL traffic in the '{chain}' chain "
@@ -180,6 +184,8 @@ async def mikrotik_create_filter_rule(
         "ingress-priority": (ingress_priority, False), "ipsec-policy": (ipsec_policy, False),
         "ipv4-options": (ipv4_options, False), "priority": (priority, False),
         "connection-rate": (connection_rate, False), "dst-limit": (dst_limit, False),
+        "port": (port, False), "per-connection-classifier": (per_connection_classifier, False),
+        "nth": (nth, False), "random": (random, False),
     }
     try:
         for field, (value, quoted) in added_matchers.items():
@@ -329,6 +335,7 @@ async def mikrotik_update_filter_rule(
     src_port: Optional[str] = None,
     dst_port: Optional[str] = None,
     protocol: Optional[str] = None,
+    port: Optional[str] = None,
     in_interface: Optional[str] = None,
     out_interface: Optional[str] = None,
     in_interface_list: Optional[str] = None,
@@ -360,6 +367,9 @@ async def mikrotik_update_filter_rule(
     ipsec_policy: Optional[str] = None,
     ipv4_options: Optional[str] = None,
     priority: Optional[str] = None,
+    per_connection_classifier: Optional[str] = None,
+    nth: Optional[str] = None,
+    random: Optional[str] = None,
     jump_target: Optional[str] = None,
     reject_with: Optional[str] = None,
     address_list: Optional[str] = None,
@@ -486,6 +496,8 @@ async def mikrotik_update_filter_rule(
         "ingress-priority": (ingress_priority, False), "ipsec-policy": (ipsec_policy, False),
         "ipv4-options": (ipv4_options, False), "priority": (priority, False),
         "connection-rate": (connection_rate, False), "dst-limit": (dst_limit, False),
+        "port": (port, False), "per-connection-classifier": (per_connection_classifier, False),
+        "nth": (nth, False), "random": (random, False),
         "jump-target": (jump_target, True), "reject-with": (reject_with, False),
         "address-list": (address_list, True), "address-list-timeout": (address_list_timeout, False),
     }

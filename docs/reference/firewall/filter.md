@@ -25,6 +25,8 @@ Creates a firewall filter rule on MikroTik device.
   - `connection_type`, `icmp_options`, `ipsec_policy`, `ipv4_options` (optional): Connection helper, ICMP, IPsec policy, and IPv4 header matchers
   - `fragment` (optional): Match fragmented IPv4 packets
   - `ingress_priority`, `priority` (optional): Packet priority matchers, each from 0 to 63
+  - `port` (optional): Match either source or destination port
+  - `per_connection_classifier`, `nth`, `random` (optional): Traffic distribution matchers
   - `src_address_list` (optional): Source address list
   - `dst_address_list` (optional): Destination address list
   - `jump_target` (optional): Required for `action="jump"`

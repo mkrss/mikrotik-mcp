@@ -87,6 +87,47 @@ def test_ipv4_update_sets_and_clears_remaining_common_matchers(ctx, monkeypatch)
     assert fake.commands[0] == "/ip firewall filter set *5 !icmp-options ipsec-policy=out,none fragment=yes"
 
 
+def test_ipv4_create_supports_traffic_distribution_matchers(ctx, monkeypatch):
+    from mcp_mikrotik.scope.firewall import filter as module
+
+    fake = Replies({":put [": "*C", "print detail": "0 chain=prerouting action=accept\n"})
+    monkeypatch.setattr(module, "execute_mikrotik_command", fake)
+    run(module.mikrotik_create_filter_rule(
+        ctx, chain="forward", action="accept", port="80,443,8000-8080",
+        per_connection_classifier="both-addresses:4/1", nth="2,1", random="25",
+    ))
+
+    command = fake.commands[0]
+    assert "port=80,443,8000-8080" in command
+    assert "per-connection-classifier=both-addresses:4/1" in command
+    assert "nth=2,1" in command and "random=25" in command
+
+
+def test_ipv4_update_clears_traffic_distribution_matchers(ctx, monkeypatch):
+    from mcp_mikrotik.scope.firewall import filter as module
+
+    fake = Replies({"print detail": "0 chain=forward action=accept\n"})
+    monkeypatch.setattr(module, "execute_mikrotik_command", fake)
+    run(module.mikrotik_update_filter_rule(
+        ctx, rule_id="*6", per_connection_classifier="", nth="2,1", random="",
+    ))
+
+    assert fake.commands[0] == "/ip firewall filter set *6 !per-connection-classifier nth=2,1 !random"
+
+
+def test_ipv4_traffic_matchers_reject_command_injection(ctx, monkeypatch):
+    from mcp_mikrotik.scope.firewall import filter as module
+
+    fake = FakeExecutor()
+    monkeypatch.setattr(module, "execute_mikrotik_command", fake)
+    result = run(module.mikrotik_create_filter_rule(
+        ctx, chain="forward", action="accept", random="25; /system reset-configuration",
+    ))
+
+    assert result.startswith("Invalid value for random")
+    assert fake.commands == []
+
+
 def test_ipv4_update_sets_and_clears_new_fields(ctx, monkeypatch):
     from mcp_mikrotik.scope.firewall import filter as module
 
