@@ -57,7 +57,14 @@ async def mikrotik_create_filter_rule(
     connection_bytes: Optional[str] = None,
     connection_limit: Optional[str] = None,
     connection_rate: Optional[str] = None,
+    connection_type: Optional[str] = None,
     dst_limit: Optional[str] = None,
+    fragment: Optional[bool] = None,
+    icmp_options: Optional[str] = None,
+    ingress_priority: Optional[str] = None,
+    ipsec_policy: Optional[str] = None,
+    ipv4_options: Optional[str] = None,
+    priority: Optional[str] = None,
     jump_target: Optional[str] = None,
     reject_with: Optional[str] = None,
     address_list: Optional[str] = None,
@@ -91,7 +98,9 @@ async def mikrotik_create_filter_rule(
         src_address_list, dst_address_list, limit, tcp_flags, connection_mark,
         packet_mark, src_address_type, dst_address_type, dscp, packet_size, time,
         tcp_mss, ttl, tos, content, layer7_protocol, tls_host, src_mac_address,
-        connection_bytes, connection_limit, connection_rate, dst_limit,
+        connection_bytes, connection_limit, connection_rate, connection_type,
+        fragment is not None, icmp_options, ingress_priority, ipsec_policy, ipv4_options,
+        priority, dst_limit,
     ))
     warning = "" if has_match else (
         f"WARNING: this rule has no match conditions - it matches ALL traffic in the '{chain}' chain "
@@ -167,6 +176,9 @@ async def mikrotik_create_filter_rule(
         "content": (content, True), "layer7-protocol": (layer7_protocol, True),
         "tls-host": (tls_host, True), "src-mac-address": (src_mac_address, False),
         "connection-bytes": (connection_bytes, False), "connection-limit": (connection_limit, False),
+        "connection-type": (connection_type, False), "icmp-options": (icmp_options, False),
+        "ingress-priority": (ingress_priority, False), "ipsec-policy": (ipsec_policy, False),
+        "ipv4-options": (ipv4_options, False), "priority": (priority, False),
         "connection-rate": (connection_rate, False), "dst-limit": (dst_limit, False),
     }
     try:
@@ -176,6 +188,8 @@ async def mikrotik_create_filter_rule(
                 cmd += f" {option}"
     except ValueError as exc:
         return str(exc)
+    if fragment is not None:
+        cmd += f" fragment={'yes' if fragment else 'no'}"
 
     if hw_offload is not None:
         cmd += f" hw-offload={'yes' if hw_offload else 'no'}"
@@ -338,7 +352,14 @@ async def mikrotik_update_filter_rule(
     connection_bytes: Optional[str] = None,
     connection_limit: Optional[str] = None,
     connection_rate: Optional[str] = None,
+    connection_type: Optional[str] = None,
     dst_limit: Optional[str] = None,
+    fragment: Optional[bool] = None,
+    icmp_options: Optional[str] = None,
+    ingress_priority: Optional[str] = None,
+    ipsec_policy: Optional[str] = None,
+    ipv4_options: Optional[str] = None,
+    priority: Optional[str] = None,
     jump_target: Optional[str] = None,
     reject_with: Optional[str] = None,
     address_list: Optional[str] = None,
@@ -461,6 +482,9 @@ async def mikrotik_update_filter_rule(
         "content": (content, True), "layer7-protocol": (layer7_protocol, True),
         "tls-host": (tls_host, True), "src-mac-address": (src_mac_address, False),
         "connection-bytes": (connection_bytes, False), "connection-limit": (connection_limit, False),
+        "connection-type": (connection_type, False), "icmp-options": (icmp_options, False),
+        "ingress-priority": (ingress_priority, False), "ipsec-policy": (ipsec_policy, False),
+        "ipv4-options": (ipv4_options, False), "priority": (priority, False),
         "connection-rate": (connection_rate, False), "dst-limit": (dst_limit, False),
         "jump-target": (jump_target, True), "reject-with": (reject_with, False),
         "address-list": (address_list, True), "address-list-timeout": (address_list_timeout, False),
@@ -475,6 +499,8 @@ async def mikrotik_update_filter_rule(
                 updates.append(_filter_option(field, value, quoted=quoted))
     except ValueError as exc:
         return str(exc)
+    if fragment is not None:
+        updates.append(f"fragment={'yes' if fragment else 'no'}")
     if hw_offload is not None:
         updates.append(f"hw-offload={'yes' if hw_offload else 'no'}")
     if comment is not None:

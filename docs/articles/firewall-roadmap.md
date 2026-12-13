@@ -38,6 +38,11 @@ IPv4 jump targets and reject options, plus address-list actions to IPv4 and IPv6
 filter tools. Less common selectors remain tracked as accepted gaps in the API
 coverage manifest.
 
+The latest matcher tranche adds ICMP options, IPsec policy, IPv4 options,
+fragment, connection type and both priority matchers to IPv4 filter add/set.
+IPv6 already exposes the overlapping ICMP, IPsec and priority fields; its
+family-specific remaining gaps are listed in the manifest.
+
 ### NAT progress
 
 NAT rule creation and updates now accept the RouterOS 7 `input` and `output`

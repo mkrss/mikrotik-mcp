@@ -943,24 +943,17 @@ menus:
       add:
         status: partial
         tools: [create_filter_rule]
-        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, connection-state, connection-nat-state, connection-mark, packet-mark, src-address-type, dst-address-type, dscp, packet-size, time, tcp-mss, ttl, tos, content, layer7-protocol, tls-host, src-mac-address, connection-bytes, connection-limit, connection-rate, dst-limit, jump-target, reject-with, address-list, address-list-timeout, hw-offload, src-address-list, dst-address-list, limit, tcp-flags, comment, disabled, log, log-prefix, place-before]
+        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, connection-state, connection-nat-state, connection-mark, packet-mark, src-address-type, dst-address-type, dscp, packet-size, time, tcp-mss, ttl, tos, content, layer7-protocol, tls-host, src-mac-address, connection-bytes, connection-limit, connection-rate, connection-type, dst-limit, fragment, icmp-options, ingress-priority, ipsec-policy, ipv4-options, priority, jump-target, reject-with, address-list, address-list-timeout, hw-offload, src-address-list, dst-address-list, limit, tcp-flags, comment, disabled, log, log-prefix, place-before]
         accepted_gaps:
-          - connection-type
-          - fragment
           - hotspot
-          - icmp-options
           - in-bridge-port
           - in-bridge-port-list
-          - ingress-priority
-          - ipsec-policy
-          - ipv4-options
           - nth
           - out-bridge-port
           - out-bridge-port-list
           - p2p
           - per-connection-classifier
           - port
-          - priority
           - psd
           - random
           - realm
@@ -972,24 +965,17 @@ menus:
       set:
         status: partial
         tools: [update_filter_rule]
-        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, connection-state, connection-nat-state, connection-mark, packet-mark, src-address-type, dst-address-type, dscp, packet-size, time, tcp-mss, ttl, tos, content, layer7-protocol, tls-host, src-mac-address, connection-bytes, connection-limit, connection-rate, dst-limit, jump-target, reject-with, address-list, address-list-timeout, hw-offload, src-address-list, dst-address-list, limit, tcp-flags, comment, disabled, log, log-prefix]
+        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, connection-state, connection-nat-state, connection-mark, packet-mark, src-address-type, dst-address-type, dscp, packet-size, time, tcp-mss, ttl, tos, content, layer7-protocol, tls-host, src-mac-address, connection-bytes, connection-limit, connection-rate, connection-type, dst-limit, fragment, icmp-options, ingress-priority, ipsec-policy, ipv4-options, priority, jump-target, reject-with, address-list, address-list-timeout, hw-offload, src-address-list, dst-address-list, limit, tcp-flags, comment, disabled, log, log-prefix]
         accepted_gaps:
-          - connection-type
-          - fragment
           - hotspot
-          - icmp-options
           - in-bridge-port
           - in-bridge-port-list
-          - ingress-priority
-          - ipsec-policy
-          - ipv4-options
           - nth
           - out-bridge-port
           - out-bridge-port-list
           - p2p
           - per-connection-classifier
           - port
-          - priority
           - psd
           - random
           - realm

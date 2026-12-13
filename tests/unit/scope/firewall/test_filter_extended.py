@@ -56,6 +56,37 @@ def test_ipv4_advanced_matcher_rejects_command_injection(ctx, monkeypatch):
     assert fake.commands == []
 
 
+def test_ipv4_create_supports_remaining_common_matchers(ctx, monkeypatch):
+    from mcp_mikrotik.scope.firewall import filter as module
+
+    fake = Replies({":put [": "*B", "print detail": "0 chain=input action=drop\n"})
+    monkeypatch.setattr(module, "execute_mikrotik_command", fake)
+    run(module.mikrotik_create_filter_rule(
+        ctx, chain="input", action="drop", icmp_options="3:4", ipsec_policy="in,ipsec",
+        ipv4_options="router-alert", ingress_priority="4", priority="5",
+        connection_type="ftp", fragment=False,
+    ))
+
+    command = fake.commands[0]
+    assert "icmp-options=3:4" in command
+    assert "ipsec-policy=in,ipsec" in command
+    assert "ipv4-options=router-alert" in command
+    assert "ingress-priority=4" in command and "priority=5" in command
+    assert "connection-type=ftp" in command and "fragment=no" in command
+
+
+def test_ipv4_update_sets_and_clears_remaining_common_matchers(ctx, monkeypatch):
+    from mcp_mikrotik.scope.firewall import filter as module
+
+    fake = Replies({"print detail": "0 chain=input action=drop icmp-options=3:4\n"})
+    monkeypatch.setattr(module, "execute_mikrotik_command", fake)
+    run(module.mikrotik_update_filter_rule(
+        ctx, rule_id="*5", icmp_options="", ipsec_policy="out,none", fragment=True,
+    ))
+
+    assert fake.commands[0] == "/ip firewall filter set *5 !icmp-options ipsec-policy=out,none fragment=yes"
+
+
 def test_ipv4_update_sets_and_clears_new_fields(ctx, monkeypatch):
     from mcp_mikrotik.scope.firewall import filter as module
 

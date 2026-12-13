@@ -22,6 +22,9 @@ Creates a firewall filter rule on MikroTik device.
   - `dscp`, `packet_size`, `time`, `tcp_mss`, `ttl`, `tos` (optional): Common packet/header matchers
   - `content`, `layer7_protocol`, `tls_host`, `src_mac_address` (optional): Payload and host matchers
   - `connection_bytes`, `connection_limit`, `connection_rate`, `dst_limit` (optional): Connection and rate matchers
+  - `connection_type`, `icmp_options`, `ipsec_policy`, `ipv4_options` (optional): Connection helper, ICMP, IPsec policy, and IPv4 header matchers
+  - `fragment` (optional): Match fragmented IPv4 packets
+  - `ingress_priority`, `priority` (optional): Packet priority matchers, each from 0 to 63
   - `src_address_list` (optional): Source address list
   - `dst_address_list` (optional): Destination address list
   - `jump_target` (optional): Required for `action="jump"`
