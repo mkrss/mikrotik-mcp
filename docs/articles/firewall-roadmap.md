@@ -26,7 +26,7 @@ chapter assessment.
 | P1 | Firewall counters | Add IPv4/IPv6 filter, NAT and mangle stats reads and explicit per-rule/all-rule counter reset operations. | Complete |
 | P1 | Complete filter matchers and actions | Add frequently used missing IPv4/IPv6 matchers and action parameters; prioritize connection/packet marks, address types, time, DSCP, packet size and reject options. | In progress |
 | P1 | Complete IPv4 NAT | Support RouterOS 7 `input`/`output` chains and commonly used address-list/interface-list matchers and action parameters. | In progress |
-| P1 | Connection tracking visibility | Add connection table reads and assess tracking settings as a closely related capability outside the Firewall chapter. | Planned |
+| P1 | Connection tracking visibility | Add IPv4/IPv6 connection table reads and expose connection tracking settings; keep configuration writes separately tracked. | Complete |
 | P2 | Layer7 definitions | Manage `/ip/firewall/layer7-protocol` and expose its matcher where supported; document the resource cost of Layer7 inspection. | Planned |
 | P2 | Helper management | Reassess `/ip/firewall/service-port` and `/ip/firewall/helper` management. | Planned |
 
@@ -45,6 +45,13 @@ chains alongside `srcnat` and `dstnat`. Address-list and interface-list
 matchers, common connection matchers, list-writing/jump actions, randomized
 ports, same-address behavior and SOCKSify options are exposed. Advanced
 matchers remain in the manifest as accepted gaps.
+
+### Connection tracking progress
+
+IPv4 and IPv6 connection tables now support common address, port, protocol,
+TCP state, connection mark, NAT state and status filters. Global connection
+tracking settings are readable; changing timeouts or table capacity remains
+outside this read-only stage and is still planned in the API coverage manifest.
 
 ## Acceptance criteria
 

@@ -86,6 +86,7 @@ sections:
       - /ip/firewall/mangle
       - /ip/firewall/raw
       - /ip/firewall/connection
+      - /ip/firewall/connection/tracking
       - /ip/route
       - /ip/route/cache
       - /ip/arp
@@ -111,6 +112,7 @@ sections:
       - /ipv6/firewall/filter
       - /ipv6/firewall/raw
       - /ipv6/firewall/address-list
+      - /ipv6/firewall/connection
       - /ipv6/neighbor
 
   - title: Queues
@@ -1210,9 +1212,39 @@ menus:
   /ip/firewall/connection:
     title: Connection tracking
     section: IP
-    notes: Not implemented.
+    notes: >-
+      Connection entries are read-only. The tool filters common address/port,
+      state, mark and status properties; less common protocol fields remain gaps.
+    manual_paths: [/ip/firewall/connection]
     commands:
       print:
+        status: partial
+        tools: [list_firewall_connections]
+        params: [protocol, src-address, src-port, dst-address, dst-port, tcp-state, connection-mark, srcnat, dstnat, seen-reply, assured, fasttrack, hw-offload, uses-helper]
+        accepted_gaps: [reply-src-address, reply-src-port, reply-dst-address, reply-dst-port, icmp-type, icmp-code, icmp-id, gre-protocol, gre-version, gre-key, connection-type, timeout, confirmed, dying, orig-packets, orig-bytes, orig-fasttrack-packets, orig-fasttrack-bytes, repl-packets, repl-bytes, repl-fasttrack-packets, repl-fasttrack-bytes, orig-rate, repl-rate]
+
+  /ipv6/firewall/connection:
+    title: IPv6 connection tracking
+    section: IPv6
+    notes: Connection entries are read-only; use the family selector on the connection-list tool.
+    allow_missing_manual: true
+    commands:
+      print:
+        status: partial
+        tools: [list_firewall_connections]
+        params: [protocol, src-address, src-port, dst-address, dst-port, tcp-state, connection-mark, srcnat, dstnat, seen-reply, assured, fasttrack, hw-offload, uses-helper]
+        accepted_gaps: [reply-src-address, reply-src-port, reply-dst-address, reply-dst-port, icmp-type, icmp-code, icmp-id, gre-protocol, gre-version, gre-key, connection-type, timeout, confirmed, dying, orig-packets, orig-bytes, orig-fasttrack-packets, orig-fasttrack-bytes, repl-packets, repl-bytes, repl-fasttrack-packets, repl-fasttrack-bytes, orig-rate, repl-rate]
+
+  /ip/firewall/connection/tracking:
+    title: Connection tracking settings
+    section: IP
+    notes: Settings are currently exposed read-only; configuration changes remain planned.
+    manual_paths: [/ip/firewall/connection/tracking]
+    commands:
+      print:
+        status: implemented
+        tools: [get_connection_tracking_settings]
+      set:
         status: planned
 
   /ip/route:

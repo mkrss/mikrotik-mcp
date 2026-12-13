@@ -2,6 +2,7 @@
 
 from . import (  # noqa: F401
     address_list,
+    connection,
     filter,
     ipv6_filter,
     ipv6_raw,

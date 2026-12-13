@@ -6,7 +6,7 @@ Built: 2026-10-22
 Source ETag: `"6ad9bd36-641a92"`
 SHA-256: `8d4302c69ff669f18a7313a42a3091dd11c061b266aa95ac3846be47fadfeda8`
 
-**Progress:** 191/359 in-scope commands implemented (53%) · **Partial:** 12 · **Planned:** 148 · **Legacy:** 8 · **Not applicable:** 3
+**Progress:** 192/362 in-scope commands implemented (53%) · **Partial:** 14 · **Planned:** 148 · **Legacy:** 8 · **Not applicable:** 3
 
 Scope: the counts cover only the menus declared in `docs/api-coverage.yml`. A RouterOS menu that is neither declared nor listed under `excluded` is not counted, and the manual check only reports new direct submenus of menus that already have an implemented or partial command.
 
@@ -333,8 +333,12 @@ it does not prove runtime correctness on every RouterOS version.
   - [x] `disable` — `disable_raw_rule`
   - [x] `move` — `move_raw_rule`
 - [ ] **Connection tracking** (`/ip/firewall/connection`)
-  - Not implemented.
-  - [ ] `print` — not implemented
+  - Connection entries are read-only. The tool filters common address/port, state, mark and status properties; less common protocol fields remain gaps.
+  - [ ] `print` — `list_firewall_connections` — partial
+- [ ] **Connection tracking settings** (`/ip/firewall/connection/tracking`)
+  - Settings are currently exposed read-only; configuration changes remain planned.
+  - [x] `print` — `get_connection_tracking_settings`
+  - [ ] `set` — not implemented
 - [x] **IPv4 routes** (`/ip/route`)
   - Route creation, listing, update, removal, enable/disable and path check are exposed. Dedicated routing tables and routing rules are not.
   - [x] `add` — `add_route`, `add_default_route`, `add_blackhole_route`
@@ -448,6 +452,9 @@ it does not prove runtime correctness on every RouterOS version.
   - [x] `print` — `list_address_list_entries`, `get_address_list_entry`
   - [x] `set` — `update_address_list_entry`, `enable_address_list_entry`, `disable_address_list_entry`
   - [x] `remove` — `remove_address_list_entry`
+- [ ] **IPv6 connection tracking** (`/ipv6/firewall/connection`)
+  - Connection entries are read-only; use the family selector on the connection-list tool.
+  - [ ] `print` — `list_firewall_connections` — partial
 - [x] **IPv6 neighbors** (`/ipv6/neighbor`)
   - Read-only view.
   - [x] `print` — `list_ipv6_neighbors`
