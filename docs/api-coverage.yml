@@ -999,14 +999,10 @@ menus:
       add:
         status: partial
         tools: [create_nat_rule]
-        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, src-address-list, dst-address-list, src-address-type, dst-address-type, connection-mark, connection-state, connection-nat-state, connection-limit, packet-mark, jump-target, address-list, address-list-timeout, to-addresses, to-ports, randomise-ports, same-not-by-dst, socks5-server, socks5-port, socksify-service, comment, disabled, log, log-prefix, place-before]
+        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, src-address-list, dst-address-list, src-address-type, dst-address-type, connection-mark, connection-state, connection-nat-state, connection-limit, connection-bytes, connection-rate, dscp, dst-limit, layer7-protocol, limit, packet-size, packet-mark, src-mac-address, tcp-mss, time, tos, ttl, jump-target, address-list, address-list-timeout, to-addresses, to-ports, randomise-ports, same-not-by-dst, socks5-server, socks5-port, socksify-service, comment, disabled, log, log-prefix, place-before]
         accepted_gaps:
-          - connection-bytes
-          - connection-rate
           - connection-type
           - content
-          - dscp
-          - dst-limit
           - fragment
           - hotspot
           - icmp-options
@@ -1015,12 +1011,9 @@ menus:
           - ingress-priority
           - ipsec-policy
           - ipv4-options
-          - layer7-protocol
-          - limit
           - nth
           - out-bridge-port
           - out-bridge-port-list
-          - packet-size
           - per-connection-classifier
           - port
           - priority
@@ -1028,11 +1021,6 @@ menus:
           - random
           - realm
           - routing-mark
-          - src-mac-address
-          - tcp-mss
-          - time
-          - tos
-          - ttl
         notes: >-
           The tool supports the four RouterOS 7 chains and documented NAT
           actions. Advanced matchers not exposed by the tool are recorded in
@@ -1044,14 +1032,10 @@ menus:
       set:
         status: partial
         tools: [update_nat_rule]
-        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, src-address-list, dst-address-list, src-address-type, dst-address-type, connection-mark, connection-state, connection-nat-state, connection-limit, packet-mark, jump-target, address-list, address-list-timeout, to-addresses, to-ports, randomise-ports, same-not-by-dst, socks5-server, socks5-port, socksify-service, comment, disabled, log, log-prefix]
+        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, src-address-list, dst-address-list, src-address-type, dst-address-type, connection-mark, connection-state, connection-nat-state, connection-limit, connection-bytes, connection-rate, dscp, dst-limit, layer7-protocol, limit, packet-size, packet-mark, src-mac-address, tcp-mss, time, tos, ttl, jump-target, address-list, address-list-timeout, to-addresses, to-ports, randomise-ports, same-not-by-dst, socks5-server, socks5-port, socksify-service, comment, disabled, log, log-prefix]
         accepted_gaps:
-          - connection-bytes
-          - connection-rate
           - connection-type
           - content
-          - dscp
-          - dst-limit
           - fragment
           - hotspot
           - icmp-options
@@ -1060,12 +1044,9 @@ menus:
           - ingress-priority
           - ipsec-policy
           - ipv4-options
-          - layer7-protocol
-          - limit
           - nth
           - out-bridge-port
           - out-bridge-port-list
-          - packet-size
           - per-connection-classifier
           - port
           - priority
@@ -1073,11 +1054,6 @@ menus:
           - random
           - realm
           - routing-mark
-          - src-mac-address
-          - tcp-mss
-          - time
-          - tos
-          - ttl
         notes: Advanced matchers not exposed by the tool are recorded in accepted_gaps.
       remove:
         status: implemented

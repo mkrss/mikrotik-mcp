@@ -17,6 +17,7 @@ Creates a NAT rule on MikroTik device.
   - `src_address_list` / `dst_address_list` (optional): Address-list matchers
   - `src_address_type` / `dst_address_type` (optional): Address type matchers
   - `connection_mark`, `connection_state`, `connection_nat_state`, `connection_limit`, `packet_mark` (optional): Connection/packet matchers
+  - `connection_bytes`, `connection_rate`, `dscp`, `dst_limit`, `layer7_protocol`, `limit`, `packet_size`, `src_mac_address`, `tcp_mss`, `time`, `tos`, `ttl` (optional): Additional packet and connection matchers
   - `jump_target` (optional): Required for `action="jump"`
   - `address_list` / `address_list_timeout` (optional): Parameters for address-list actions
   - `to_addresses` (optional): Translation addresses

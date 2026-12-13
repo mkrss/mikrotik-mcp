@@ -54,6 +54,10 @@ matchers, common connection matchers, list-writing/jump actions, randomized
 ports, same-address behavior and SOCKSify options are exposed. Advanced
 matchers remain in the manifest as accepted gaps.
 
+The current NAT matcher tranche adds connection byte/rate, DSCP, destination
+limit, Layer7 name, generic rate limit, packet size, source MAC, TCP MSS, time,
+TOS and TTL fields to rule creation and updates.
+
 ### Connection tracking progress
 
 IPv4 and IPv6 connection tables now support common address, port, protocol,

@@ -95,3 +95,40 @@ def test_nat_matcher_tokens_reject_command_injection(ctx, monkeypatch):
 
     assert result.startswith("Invalid value for connection-state")
     assert fake.commands == []
+
+
+def test_create_supports_packet_and_connection_rate_matchers(ctx, monkeypatch):
+    from mcp_mikrotik.scope.firewall import nat
+
+    fake = Replies({":put [": "*D"})
+    monkeypatch.setattr(nat, "execute_mikrotik_command", fake)
+    run(nat.mikrotik_create_nat_rule(
+        ctx, chain="dstnat", action="dst-nat", connection_bytes="1000-0",
+        connection_rate="100000-1000000", dscp="46", dst_limit="10,20,src-address/1m",
+        layer7_protocol="web", limit="10,5:packet", packet_size="64-1500",
+        src_mac_address="00:11:22:33:44:55", tcp_mss="1360-1460",
+        time="09:00:00-17:00:00,mon-fri", tos="16/255", ttl="equal:64",
+    ))
+
+    command = fake.commands[0]
+    for option in (
+        "connection-bytes=1000-0", "connection-rate=100000-1000000", "dscp=46",
+        "dst-limit=10,20,src-address/1m", 'layer7-protocol="web"', "limit=10,5:packet",
+        "packet-size=64-1500", "src-mac-address=00:11:22:33:44:55", "tcp-mss=1360-1460",
+        "time=09:00:00-17:00:00,mon-fri", "tos=16/255", "ttl=equal:64",
+    ):
+        assert option in command
+
+
+def test_update_sets_and_clears_packet_and_connection_rate_matchers(ctx, monkeypatch):
+    from mcp_mikrotik.scope.firewall import nat
+
+    fake = Replies({"print detail": "0 chain=srcnat action=masquerade\n"})
+    monkeypatch.setattr(nat, "execute_mikrotik_command", fake)
+    run(nat.mikrotik_update_nat_rule(
+        ctx, rule_id="*D", connection_bytes="", dscp="46", layer7_protocol="web",
+    ))
+
+    assert fake.commands[0] == (
+        '/ip firewall nat set *D !connection-bytes dscp=46 layer7-protocol="web"'
+    )
