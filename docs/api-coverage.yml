@@ -87,6 +87,7 @@ sections:
       - /ip/firewall/raw
       - /ip/firewall/connection
       - /ip/firewall/connection/tracking
+      - /ip/firewall/layer7-protocol
       - /ip/route
       - /ip/route/cache
       - /ip/arp
@@ -1074,6 +1075,30 @@ menus:
       reset-counters-all:
         status: implemented
         tools: [reset_all_nat_counters]
+
+  /ip/firewall/layer7-protocol:
+    title: Firewall Layer7 patterns
+    section: IP
+    notes: >-
+      Layer7 regular expressions are case-insensitive and resource-intensive;
+      use narrower firewall matchers and account for both traffic directions.
+    manual_paths: [/ip/firewall/layer7-protocol]
+    commands:
+      add:
+        status: implemented
+        tools: [create_layer7_pattern]
+        params: [name, regexp]
+      print:
+        status: implemented
+        tools: [list_layer7_patterns, get_layer7_pattern]
+        params: [name, regexp]
+      set:
+        status: implemented
+        tools: [update_layer7_pattern]
+        params: [name, regexp]
+      remove:
+        status: implemented
+        tools: [remove_layer7_pattern]
 
   /ip/firewall/address-list:
     title: IPv4 address list
@@ -2747,8 +2772,6 @@ excluded:
     reason: UPS monitoring is out of scope.
   - menu: /system/watchdog
     reason: Watchdog configuration is out of scope.
-  - menu: /ip/firewall/layer7-protocol
-    reason: Layer 7 matcher management is out of scope.
   - menu: /ip/firewall/service-port
     reason: Service-port helper management is out of scope.
   - menu: /ip/firewall/helper

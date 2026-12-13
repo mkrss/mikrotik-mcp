@@ -6,7 +6,7 @@ Built: 2026-10-22
 Source ETag: `"6ad9bd36-641a92"`
 SHA-256: `8d4302c69ff669f18a7313a42a3091dd11c061b266aa95ac3846be47fadfeda8`
 
-**Progress:** 192/362 in-scope commands implemented (53%) · **Partial:** 14 · **Planned:** 148 · **Legacy:** 8 · **Not applicable:** 3
+**Progress:** 196/366 in-scope commands implemented (54%) · **Partial:** 14 · **Planned:** 148 · **Legacy:** 8 · **Not applicable:** 3
 
 Scope: the counts cover only the menus declared in `docs/api-coverage.yml`. A RouterOS menu that is neither declared nor listed under `excluded` is not counted, and the manual check only reports new direct submenus of menus that already have an implemented or partial command.
 
@@ -339,6 +339,12 @@ it does not prove runtime correctness on every RouterOS version.
   - Settings are currently exposed read-only; configuration changes remain planned.
   - [x] `print` — `get_connection_tracking_settings`
   - [ ] `set` — not implemented
+- [x] **Firewall Layer7 patterns** (`/ip/firewall/layer7-protocol`)
+  - Layer7 regular expressions are case-insensitive and resource-intensive; use narrower firewall matchers and account for both traffic directions.
+  - [x] `add` — `create_layer7_pattern`
+  - [x] `print` — `list_layer7_patterns`, `get_layer7_pattern`
+  - [x] `set` — `update_layer7_pattern`
+  - [x] `remove` — `remove_layer7_pattern`
 - [x] **IPv4 routes** (`/ip/route`)
   - Route creation, listing, update, removal, enable/disable and path check are exposed. Dedicated routing tables and routing rules are not.
   - [x] `add` — `add_route`, `add_default_route`, `add_blackhole_route`
@@ -676,7 +682,6 @@ These tools do not map to a single RouterOS menu command.
 | `/tool/e-mail` | Email sending is out of scope. |
 | `/system/ups` | UPS monitoring is out of scope. |
 | `/system/watchdog` | Watchdog configuration is out of scope. |
-| `/ip/firewall/layer7-protocol` | Layer 7 matcher management is out of scope. |
 | `/ip/firewall/service-port` | Service-port helper management is out of scope. |
 | `/ip/firewall/helper` | Firewall helper management is out of scope. |
 | `/ipv6/firewall/nat` | IPv6 NAT is out of scope. |

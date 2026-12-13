@@ -6,6 +6,7 @@ from . import (  # noqa: F401
     filter,
     ipv6_filter,
     ipv6_raw,
+    layer7,
     mangle,
     nat,
     raw,

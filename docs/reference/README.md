@@ -30,6 +30,7 @@ area with a single module the `README.md` is the page itself. See
 - **[NAT](firewall/nat.md)** - NAT Rules Management
 - **[Mangle](firewall/mangle.md)** - IPv4 Mangle Rule Management
 - **[Connection tracking](firewall/connection.md)** - IPv4/IPv6 Connection Tables and Tracking Settings
+- **[Layer7](firewall/layer7.md)** - Firewall Layer7 Pattern Management
 - **[Raw rules](firewall/raw.md)** - IPv4 and IPv6 Firewall Raw Rules (pre-conntrack)
 - **[Address Lists](firewall/address-list.md)** - IPv4 and IPv6 Firewall Address Lists
 

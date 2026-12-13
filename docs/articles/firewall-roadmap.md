@@ -9,10 +9,11 @@ this page records cross-cutting priorities and delivery progress.
 ## Current coverage
 
 The project provides IPv4 and IPv6 filter and raw rule management, IPv4 NAT
-rule management, and IPv4/IPv6 address-list management. Filter and NAT expose
-the common rule lifecycle, but do not yet expose the full set of RouterOS
-matchers and action parameters. Raw has broad matcher coverage and supports
-counter display.
+rule management, IPv4/IPv6 address-list management, IPv4 mangle rules,
+connection tracking views, and Layer7 pattern management. Filter and NAT expose
+their high-priority matchers and action parameters; less common and legacy
+fields remain itemized in the API coverage manifest. Raw has broad matcher
+coverage and supports counter display.
 
 IPv6 NAT is not listed as an implementation gap: RouterOS 7.25 documents NAT
 as IPv4-only. Bridge firewall and bridge NAT are outside this IP Firewall
@@ -24,10 +25,10 @@ chapter assessment.
 |---|---|---|---|
 | P0 | Mangle rule management | Add, list, get, update, remove, move, enable and disable `/ip/firewall/mangle` rules; support marking and header-modification actions and their parameters. | Complete |
 | P1 | Firewall counters | Add IPv4/IPv6 filter, NAT and mangle stats reads and explicit per-rule/all-rule counter reset operations. | Complete |
-| P1 | Complete filter matchers and actions | Add frequently used missing IPv4/IPv6 matchers and action parameters; prioritize connection/packet marks, address types, time, DSCP, packet size and reject options. | In progress |
-| P1 | Complete IPv4 NAT | Support RouterOS 7 `input`/`output` chains and commonly used address-list/interface-list matchers and action parameters. | In progress |
+| P1 | High-priority filter matchers and actions | Add common IPv4/IPv6 matchers and action parameters; prioritize connection/packet marks, address types, time, DSCP, packet size, traffic distribution and reject options. | Complete |
+| P1 | High-priority IPv4 NAT | Support RouterOS 7 `input`/`output` chains and commonly used address-list/interface-list matchers, connection/rate matchers and action parameters. | Complete |
 | P1 | Connection tracking visibility | Add IPv4/IPv6 connection table reads and expose connection tracking settings; keep configuration writes separately tracked. | Complete |
-| P2 | Layer7 definitions | Manage `/ip/firewall/layer7-protocol` and expose its matcher where supported; document the resource cost of Layer7 inspection. | Planned |
+| P2 | Layer7 definitions | Manage `/ip/firewall/layer7-protocol` and expose its matcher where supported; document the resource cost of Layer7 inspection. | In progress |
 | P2 | Helper management | Reassess `/ip/firewall/service-port` and `/ip/firewall/helper` management. | Planned |
 
 ### Filter matcher progress
