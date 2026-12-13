@@ -936,113 +936,62 @@ menus:
   /ip/firewall/filter:
     title: IPv4 firewall filter
     section: IP
-    notes: >-
-      The IPv4 create_filter_rule action list includes jump but the tool has no
-      jump_target parameter; the IPv6 tool does. Action is otherwise covered.
-      Advanced matchers and action options not exposed by the tools are
-      recorded in accepted_gaps.
+    notes: Advanced matchers and action options not exposed by the tools are recorded in accepted_gaps.
     commands:
       add:
         status: partial
         tools: [create_filter_rule]
-        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, connection-state, connection-nat-state, src-address-list, dst-address-list, limit, tcp-flags, comment, disabled, log, log-prefix, place-before]
+        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, connection-state, connection-nat-state, connection-mark, packet-mark, src-address-type, dst-address-type, dscp, packet-size, time, tcp-mss, ttl, tos, content, layer7-protocol, tls-host, src-mac-address, connection-bytes, connection-limit, connection-rate, dst-limit, jump-target, reject-with, address-list, address-list-timeout, hw-offload, src-address-list, dst-address-list, limit, tcp-flags, comment, disabled, log, log-prefix, place-before]
         accepted_gaps:
-          - address-list
-          - address-list-timeout
-          - connection-bytes
-          - connection-limit
-          - connection-mark
-          - connection-rate
           - connection-type
-          - content
-          - dscp
-          - dst-address-type
-          - dst-limit
           - fragment
           - hotspot
-          - hw-offload
           - icmp-options
           - in-bridge-port
           - in-bridge-port-list
           - ingress-priority
           - ipsec-policy
           - ipv4-options
-          - jump-target
-          - layer7-protocol
           - nth
           - out-bridge-port
           - out-bridge-port-list
           - p2p
-          - packet-mark
-          - packet-size
           - per-connection-classifier
           - port
           - priority
           - psd
           - random
           - realm
-          - reject-with
           - routing-mark
-          - src-address-type
-          - src-mac-address
-          - tcp-mss
-          - time
-          - tls-host
-          - tos
-          - ttl
-        notes: jump_target is missing for action="jump".
       print:
         status: implemented
         tools: [list_filter_rules, get_filter_rule]
         params: [chain, action, src-address, dst-address, protocol, in-interface, out-interface, disabled, invalid, dynamic, stats]
       set:
-        status: implemented
+        status: partial
         tools: [update_filter_rule]
-        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, connection-state, connection-nat-state, src-address-list, dst-address-list, limit, tcp-flags, comment, disabled, log, log-prefix]
+        params: [chain, action, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, connection-state, connection-nat-state, connection-mark, packet-mark, src-address-type, dst-address-type, dscp, packet-size, time, tcp-mss, ttl, tos, content, layer7-protocol, tls-host, src-mac-address, connection-bytes, connection-limit, connection-rate, dst-limit, jump-target, reject-with, address-list, address-list-timeout, hw-offload, src-address-list, dst-address-list, limit, tcp-flags, comment, disabled, log, log-prefix]
         accepted_gaps:
-          - address-list
-          - address-list-timeout
-          - connection-bytes
-          - connection-limit
-          - connection-mark
-          - connection-rate
           - connection-type
-          - content
-          - dscp
-          - dst-address-type
-          - dst-limit
           - fragment
           - hotspot
-          - hw-offload
           - icmp-options
           - in-bridge-port
           - in-bridge-port-list
           - ingress-priority
           - ipsec-policy
           - ipv4-options
-          - jump-target
-          - layer7-protocol
           - nth
           - out-bridge-port
           - out-bridge-port-list
           - p2p
-          - packet-mark
-          - packet-size
           - per-connection-classifier
           - port
           - priority
           - psd
           - random
           - realm
-          - reject-with
           - routing-mark
-          - src-address-type
-          - src-mac-address
-          - tcp-mss
-          - time
-          - tls-host
-          - tos
-          - ttl
       remove:
         status: implemented
         tools: [remove_filter_rule]
@@ -1528,85 +1477,41 @@ menus:
       are recorded in accepted_gaps.
     commands:
       add:
-        status: implemented
+        status: partial
         tools: [create_ipv6_filter_rule]
-        params: [chain, action, jump-target, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, connection-state, src-address-list, dst-address-list, src-address-type, dst-address-type, icmp-options, hop-limit, headers, limit, tcp-flags, comment, disabled, log, log-prefix, place-before]
+        params: [chain, action, jump-target, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, connection-state, connection-mark, packet-mark, connection-bytes, connection-limit, connection-rate, src-address-list, dst-address-list, src-address-type, dst-address-type, icmp-options, hop-limit, headers, dscp, packet-size, time, tcp-mss, tos, tls-host, content, src-mac-address, priority, ingress-priority, ipsec-policy, dst-limit, reject-with, address-list, address-list-timeout, limit, tcp-flags, comment, disabled, log, log-prefix, place-before]
         accepted_gaps:
-          - address-list
-          - address-list-timeout
-          - connection-bytes
-          - connection-limit
-          - connection-mark
           - connection-nat-state
-          - connection-rate
           - connection-type
-          - content
-          - dscp
-          - dst-limit
           - in-bridge-port
           - in-bridge-port-list
-          - in-interface-list
-          - ingress-priority
-          - ipsec-policy
           - nth
           - out-bridge-port
           - out-bridge-port-list
-          - out-interface-list
-          - packet-mark
-          - packet-size
           - per-connection-classifier
           - port
-          - priority
           - random
-          - reject-with
           - routing-mark
-          - src-mac-address
-          - tcp-mss
-          - time
-          - tls-host
-          - tos
       print:
         status: implemented
         tools: [list_ipv6_filter_rules, get_ipv6_filter_rule]
         params: [chain, action, src-address, dst-address, protocol, in-interface, out-interface, disabled, invalid, dynamic, stats]
       set:
-        status: implemented
+        status: partial
         tools: [update_ipv6_filter_rule]
-        params: [chain, action, jump-target, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, connection-state, src-address-list, dst-address-list, src-address-type, dst-address-type, icmp-options, hop-limit, headers, limit, tcp-flags, comment, disabled, log, log-prefix]
+        params: [chain, action, jump-target, src-address, dst-address, src-port, dst-port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, connection-state, connection-mark, packet-mark, connection-bytes, connection-limit, connection-rate, src-address-list, dst-address-list, src-address-type, dst-address-type, icmp-options, hop-limit, headers, dscp, packet-size, time, tcp-mss, tos, tls-host, content, src-mac-address, priority, ingress-priority, ipsec-policy, dst-limit, reject-with, address-list, address-list-timeout, limit, tcp-flags, comment, disabled, log, log-prefix]
         accepted_gaps:
-          - address-list
-          - address-list-timeout
-          - connection-bytes
-          - connection-limit
-          - connection-mark
           - connection-nat-state
-          - connection-rate
           - connection-type
-          - content
-          - dscp
-          - dst-limit
           - in-bridge-port
           - in-bridge-port-list
-          - in-interface-list
-          - ingress-priority
-          - ipsec-policy
           - nth
           - out-bridge-port
           - out-bridge-port-list
-          - out-interface-list
-          - packet-mark
-          - packet-size
           - per-connection-classifier
           - port
-          - priority
           - random
-          - reject-with
           - routing-mark
-          - src-mac-address
-          - tcp-mss
-          - time
-          - tls-host
-          - tos
       remove:
         status: implemented
         tools: [remove_ipv6_filter_rule]

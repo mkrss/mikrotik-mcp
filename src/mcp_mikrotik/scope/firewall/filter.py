@@ -1,3 +1,4 @@
+import re
 from typing import Literal, Optional, List
 from mcp.server.mcpserver import Context
 from ...app import mcp, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, DANGEROUS, annotate
@@ -7,6 +8,18 @@ from .._shared.selectors import _ID_RE, item_at_position, move_to_position, reso
 from .._shared.results import refused
 from ._counters import reset_all_counters, reset_rule_counters
 
+_BARE_FILTER_VALUE_RE = re.compile(r"^[A-Za-z0-9_.*:/,!+%=-]+$")
+
+
+def _filter_option(field: str, value: str, quoted: bool = False) -> Optional[str]:
+    if not value:
+        return None
+    if quoted:
+        return f'{field}="{ros_quoted(value)}"'
+    if not _BARE_FILTER_VALUE_RE.fullmatch(value):
+        raise ValueError(f"Invalid value for {field}.")
+    return f"{field}={value}"
+
 async def _resolve_filter_rule_id(rule_id: str, ctx: Context, device: Optional[str]) -> Optional[str]:
     return await resolve_item_id("/ip firewall filter", rule_id, ctx, device, execute_mikrotik_command)
 
@@ -15,7 +28,7 @@ async def _resolve_filter_rule_id(rule_id: str, ctx: Context, device: Optional[s
 async def mikrotik_create_filter_rule(
     ctx: Context,
     chain: Literal["input", "forward", "output"],
-    action: Literal["accept", "drop", "reject", "jump", "log", "passthrough", "return", "tarpit", "fasttrack-connection"],
+    action: Literal["accept", "drop", "reject", "jump", "log", "passthrough", "return", "tarpit", "fasttrack-connection", "add-src-to-address-list", "add-dst-to-address-list"],
     src_address: Optional[str] = None,
     dst_address: Optional[str] = None,
     src_port: Optional[str] = None,
@@ -27,6 +40,29 @@ async def mikrotik_create_filter_rule(
     out_interface_list: Optional[str] = None,
     connection_state: Optional[str] = None,
     connection_nat_state: Optional[str] = None,
+    connection_mark: Optional[str] = None,
+    packet_mark: Optional[str] = None,
+    src_address_type: Optional[str] = None,
+    dst_address_type: Optional[str] = None,
+    dscp: Optional[str] = None,
+    packet_size: Optional[str] = None,
+    time: Optional[str] = None,
+    tcp_mss: Optional[str] = None,
+    ttl: Optional[str] = None,
+    tos: Optional[str] = None,
+    content: Optional[str] = None,
+    layer7_protocol: Optional[str] = None,
+    tls_host: Optional[str] = None,
+    src_mac_address: Optional[str] = None,
+    connection_bytes: Optional[str] = None,
+    connection_limit: Optional[str] = None,
+    connection_rate: Optional[str] = None,
+    dst_limit: Optional[str] = None,
+    jump_target: Optional[str] = None,
+    reject_with: Optional[str] = None,
+    address_list: Optional[str] = None,
+    address_list_timeout: Optional[str] = None,
+    hw_offload: Optional[bool] = None,
     src_address_list: Optional[str] = None,
     dst_address_list: Optional[str] = None,
     limit: Optional[str] = None,
@@ -52,7 +88,10 @@ async def mikrotik_create_filter_rule(
     has_match = any((
         src_address, dst_address, src_port, dst_port, protocol,
         in_interface, out_interface, connection_state, connection_nat_state,
-        src_address_list, dst_address_list, limit, tcp_flags
+        src_address_list, dst_address_list, limit, tcp_flags, connection_mark,
+        packet_mark, src_address_type, dst_address_type, dscp, packet_size, time,
+        tcp_mss, ttl, tos, content, layer7_protocol, tls_host, src_mac_address,
+        connection_bytes, connection_limit, connection_rate, dst_limit,
     ))
     warning = "" if has_match else (
         f"WARNING: this rule has no match conditions - it matches ALL traffic in the '{chain}' chain "
@@ -63,6 +102,28 @@ async def mikrotik_create_filter_rule(
 
     # Build the command
     cmd = f"/ip firewall filter add chain={chain} action={action}"
+
+    if action == "jump" and not jump_target:
+        return "jump_target is required when action='jump'."
+    if action == "reject" and reject_with:
+        try:
+            cmd += " " + _filter_option("reject-with", reject_with)
+        except ValueError as exc:
+            return str(exc)
+    if action in ("add-src-to-address-list", "add-dst-to-address-list") and not address_list:
+        return "address_list is required for an address-list action."
+    if jump_target:
+        try:
+            cmd += " " + _filter_option("jump-target", jump_target, quoted=True)
+        except ValueError as exc:
+            return str(exc)
+    if address_list:
+        cmd += f' address-list="{ros_quoted(address_list)}"'
+    if address_list_timeout:
+        try:
+            cmd += " " + _filter_option("address-list-timeout", address_list_timeout)
+        except ValueError as exc:
+            return str(exc)
 
     # Add optional parameters
     if src_address:
@@ -81,16 +142,16 @@ async def mikrotik_create_filter_rule(
         cmd += f" protocol={protocol}"
 
     if in_interface:
-        cmd += f' in-interface="{in_interface}"'
+        cmd += f' in-interface="{ros_quoted(in_interface)}"'
 
     if out_interface:
-        cmd += f' out-interface="{out_interface}"'
+        cmd += f' out-interface="{ros_quoted(out_interface)}"'
 
     if in_interface_list:
-        cmd += f' in-interface-list="{in_interface_list}"'
+        cmd += f' in-interface-list="{ros_quoted(in_interface_list)}"'
 
     if out_interface_list:
-        cmd += f' out-interface-list="{out_interface_list}"'
+        cmd += f' out-interface-list="{ros_quoted(out_interface_list)}"'
 
     if connection_state:
         cmd += f" connection-state={connection_state}"
@@ -98,11 +159,32 @@ async def mikrotik_create_filter_rule(
     if connection_nat_state:
         cmd += f" connection-nat-state={connection_nat_state}"
 
+    added_matchers = {
+        "connection-mark": (connection_mark, True), "packet-mark": (packet_mark, True),
+        "src-address-type": (src_address_type, False), "dst-address-type": (dst_address_type, False),
+        "dscp": (dscp, False), "packet-size": (packet_size, False), "time": (time, False),
+        "tcp-mss": (tcp_mss, False), "ttl": (ttl, False), "tos": (tos, False),
+        "content": (content, True), "layer7-protocol": (layer7_protocol, True),
+        "tls-host": (tls_host, True), "src-mac-address": (src_mac_address, False),
+        "connection-bytes": (connection_bytes, False), "connection-limit": (connection_limit, False),
+        "connection-rate": (connection_rate, False), "dst-limit": (dst_limit, False),
+    }
+    try:
+        for field, (value, quoted) in added_matchers.items():
+            option = _filter_option(field, value, quoted=quoted) if value is not None else None
+            if option:
+                cmd += f" {option}"
+    except ValueError as exc:
+        return str(exc)
+
+    if hw_offload is not None:
+        cmd += f" hw-offload={'yes' if hw_offload else 'no'}"
+
     if src_address_list:
-        cmd += f' src-address-list="{src_address_list}"'
+        cmd += f' src-address-list="{ros_quoted(src_address_list)}"'
 
     if dst_address_list:
-        cmd += f' dst-address-list="{dst_address_list}"'
+        cmd += f' dst-address-list="{ros_quoted(dst_address_list)}"'
 
     if limit:
         cmd += f" limit={limit}"
@@ -239,6 +321,29 @@ async def mikrotik_update_filter_rule(
     out_interface_list: Optional[str] = None,
     connection_state: Optional[str] = None,
     connection_nat_state: Optional[str] = None,
+    connection_mark: Optional[str] = None,
+    packet_mark: Optional[str] = None,
+    src_address_type: Optional[str] = None,
+    dst_address_type: Optional[str] = None,
+    dscp: Optional[str] = None,
+    packet_size: Optional[str] = None,
+    time: Optional[str] = None,
+    tcp_mss: Optional[str] = None,
+    ttl: Optional[str] = None,
+    tos: Optional[str] = None,
+    content: Optional[str] = None,
+    layer7_protocol: Optional[str] = None,
+    tls_host: Optional[str] = None,
+    src_mac_address: Optional[str] = None,
+    connection_bytes: Optional[str] = None,
+    connection_limit: Optional[str] = None,
+    connection_rate: Optional[str] = None,
+    dst_limit: Optional[str] = None,
+    jump_target: Optional[str] = None,
+    reject_with: Optional[str] = None,
+    address_list: Optional[str] = None,
+    address_list_timeout: Optional[str] = None,
+    hw_offload: Optional[bool] = None,
     src_address_list: Optional[str] = None,
     dst_address_list: Optional[str] = None,
     limit: Optional[str] = None,
@@ -302,22 +407,22 @@ async def mikrotik_update_filter_rule(
         if in_interface == "":
             updates.append("!in-interface")
         else:
-            updates.append(f'in-interface="{in_interface}"')
+            updates.append(f'in-interface="{ros_quoted(in_interface)}"')
     if out_interface is not None:
         if out_interface == "":
             updates.append("!out-interface")
         else:
-            updates.append(f'out-interface="{out_interface}"')
+            updates.append(f'out-interface="{ros_quoted(out_interface)}"')
     if in_interface_list is not None:
         if in_interface_list == "":
             updates.append("!in-interface-list")
         else:
-            updates.append(f'in-interface-list="{in_interface_list}"')
+            updates.append(f'in-interface-list="{ros_quoted(in_interface_list)}"')
     if out_interface_list is not None:
         if out_interface_list == "":
             updates.append("!out-interface-list")
         else:
-            updates.append(f'out-interface-list="{out_interface_list}"')
+            updates.append(f'out-interface-list="{ros_quoted(out_interface_list)}"')
     if connection_state is not None:
         if connection_state == "":
             updates.append("!connection-state")
@@ -332,12 +437,12 @@ async def mikrotik_update_filter_rule(
         if src_address_list == "":
             updates.append("!src-address-list")
         else:
-            updates.append(f'src-address-list="{src_address_list}"')
+            updates.append(f'src-address-list="{ros_quoted(src_address_list)}"')
     if dst_address_list is not None:
         if dst_address_list == "":
             updates.append("!dst-address-list")
         else:
-            updates.append(f'dst-address-list="{dst_address_list}"')
+            updates.append(f'dst-address-list="{ros_quoted(dst_address_list)}"')
     if limit is not None:
         if limit == "":
             updates.append("!limit")
@@ -348,6 +453,30 @@ async def mikrotik_update_filter_rule(
             updates.append("!tcp-flags")
         else:
             updates.append(f"tcp-flags={tcp_flags}")
+    added_fields = {
+        "connection-mark": (connection_mark, True), "packet-mark": (packet_mark, True),
+        "src-address-type": (src_address_type, False), "dst-address-type": (dst_address_type, False),
+        "dscp": (dscp, False), "packet-size": (packet_size, False), "time": (time, False),
+        "tcp-mss": (tcp_mss, False), "ttl": (ttl, False), "tos": (tos, False),
+        "content": (content, True), "layer7-protocol": (layer7_protocol, True),
+        "tls-host": (tls_host, True), "src-mac-address": (src_mac_address, False),
+        "connection-bytes": (connection_bytes, False), "connection-limit": (connection_limit, False),
+        "connection-rate": (connection_rate, False), "dst-limit": (dst_limit, False),
+        "jump-target": (jump_target, True), "reject-with": (reject_with, False),
+        "address-list": (address_list, True), "address-list-timeout": (address_list_timeout, False),
+    }
+    try:
+        for field, (value, quoted) in added_fields.items():
+            if value is None:
+                continue
+            if value == "":
+                updates.append(f"!{field}")
+            else:
+                updates.append(_filter_option(field, value, quoted=quoted))
+    except ValueError as exc:
+        return str(exc)
+    if hw_offload is not None:
+        updates.append(f"hw-offload={'yes' if hw_offload else 'no'}")
     if comment is not None:
         updates.append(f'comment="{ros_quoted(comment)}"')
     if disabled is not None:

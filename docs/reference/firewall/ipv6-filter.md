@@ -16,18 +16,25 @@ Creates an IPv6 firewall filter rule. Runs `/ipv6 firewall filter add …`.
 - Parameters:
   - `chain` (required): `"input"`, `"forward"` or `"output"`
   - `action` (required): `"accept"`, `"drop"`, `"reject"`, `"jump"`, `"log"`,
-    `"passthrough"`, `"return"` or `"tarpit"`
+    `"passthrough"`, `"return"`, `"tarpit"`, `"add-src-to-address-list"` or `"add-dst-to-address-list"`
   - `jump_target` (optional): chain to jump to; only used with `action="jump"`
   - `src_address` / `dst_address` (optional): IPv6 address or prefix
   - `src_port` / `dst_port` (optional): port, list or range
   - `protocol` (optional): e.g. `tcp`, `udp`, `icmpv6`
   - `in_interface` / `out_interface` (optional): interface name
+  - `in_interface_list` / `out_interface_list` (optional): interface-list name
   - `connection_state` (optional): comma-separated, e.g. `established,related`
+  - `connection_mark` / `packet_mark` (optional): Existing RouterOS marks to match
   - `src_address_list` / `dst_address_list` (optional): address list name
   - `src_address_type` / `dst_address_type` (optional): e.g. `unicast`, `multicast`, `local`
   - `icmp_options` (optional): ICMPv6 `type:code`, e.g. `128:0` for echo request
   - `hop_limit` (optional): hop-limit expression, e.g. `equal:255`
   - `headers` (optional): extension-header match, e.g. `hop` or `!hop`
+  - `dscp`, `packet_size`, `time`, `tcp_mss`, `tos` (optional): Common packet/header matchers
+  - `content`, `tls_host`, `src_mac_address`, `priority`, `ingress_priority`, `ipsec_policy`, `dst_limit` (optional): Additional matchers
+  - `connection_bytes`, `connection_limit`, `connection_rate` (optional): Connection matchers
+  - `address_list` / `address_list_timeout` (optional): Parameters for address-list actions
+  - `reject_with` (optional): Reject response mode
   - `limit` (optional): rate/burst string, e.g. `10,5:packet`
   - `tcp_flags` (optional): flag expression, e.g. `syn,!ack`
   - `comment` (optional), `disabled` (optional), `log` (optional), `log_prefix` (optional)

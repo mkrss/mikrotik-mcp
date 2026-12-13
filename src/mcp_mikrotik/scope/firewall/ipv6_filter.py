@@ -1,3 +1,4 @@
+import re
 from typing import Literal, Optional
 
 from ...connector import execute_mikrotik_command
@@ -7,12 +8,22 @@ from ...app import mcp, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, annotate
 from .._shared.selectors import resolve_item_id, item_count, item_at_position, move_to_position
 from ._counters import reset_all_counters, reset_rule_counters
 
+_BARE_IPV6_FILTER_VALUE_RE = re.compile(r"^[A-Za-z0-9_.*:/,!+%=-]+$")
+
+
+def _ipv6_filter_option(field: str, value: str, quoted: bool = False) -> str:
+    if quoted:
+        return f'{field}="{ros_quoted(value)}"'
+    if not _BARE_IPV6_FILTER_VALUE_RE.fullmatch(value):
+        raise ValueError(f"Invalid value for {field}.")
+    return f"{field}={value}"
+
 
 @mcp.tool(name="create_ipv6_filter_rule", annotations=annotate(WRITE, "Create IPv6 Filter Rule"))
 async def mikrotik_create_ipv6_filter_rule(
     ctx: Context,
     chain: Literal["input", "forward", "output"],
-    action: Literal["accept", "drop", "reject", "jump", "log", "passthrough", "return", "tarpit"],
+    action: Literal["accept", "drop", "reject", "jump", "log", "passthrough", "return", "tarpit", "add-src-to-address-list", "add-dst-to-address-list"],
     jump_target: Optional[str] = None,
     src_address: Optional[str] = None,
     dst_address: Optional[str] = None,
@@ -21,7 +32,14 @@ async def mikrotik_create_ipv6_filter_rule(
     protocol: Optional[str] = None,
     in_interface: Optional[str] = None,
     out_interface: Optional[str] = None,
+    in_interface_list: Optional[str] = None,
+    out_interface_list: Optional[str] = None,
     connection_state: Optional[str] = None,
+    connection_mark: Optional[str] = None,
+    packet_mark: Optional[str] = None,
+    connection_bytes: Optional[str] = None,
+    connection_limit: Optional[str] = None,
+    connection_rate: Optional[str] = None,
     src_address_list: Optional[str] = None,
     dst_address_list: Optional[str] = None,
     src_address_type: Optional[str] = None,
@@ -29,8 +47,23 @@ async def mikrotik_create_ipv6_filter_rule(
     icmp_options: Optional[str] = None,
     hop_limit: Optional[str] = None,
     headers: Optional[str] = None,
+    dscp: Optional[str] = None,
+    packet_size: Optional[str] = None,
+    time: Optional[str] = None,
+    tcp_mss: Optional[str] = None,
+    tos: Optional[str] = None,
+    tls_host: Optional[str] = None,
+    content: Optional[str] = None,
+    src_mac_address: Optional[str] = None,
+    priority: Optional[str] = None,
+    ingress_priority: Optional[str] = None,
+    ipsec_policy: Optional[str] = None,
+    dst_limit: Optional[str] = None,
     limit: Optional[str] = None,
     tcp_flags: Optional[str] = None,
+    reject_with: Optional[str] = None,
+    address_list: Optional[str] = None,
+    address_list_timeout: Optional[str] = None,
     comment: Optional[str] = None,
     disabled: bool = False,
     log: bool = False,
@@ -49,8 +82,12 @@ async def mikrotik_create_ipv6_filter_rule(
     has_match = any((
         src_address, dst_address, src_port, dst_port, protocol,
         in_interface, out_interface, connection_state,
+        in_interface_list, out_interface_list, connection_mark, packet_mark,
+        connection_bytes, connection_limit, connection_rate,
         src_address_list, dst_address_list, src_address_type, dst_address_type,
-        icmp_options, hop_limit, headers, limit, tcp_flags
+        icmp_options, hop_limit, headers, dscp, packet_size, time, tcp_mss, tos,
+        tls_host, content, src_mac_address, priority, ingress_priority, ipsec_policy,
+        dst_limit, limit, tcp_flags
     ))
     warning = "" if has_match else (
         f"WARNING: this rule has no match conditions - it matches ALL traffic in the '{chain}' chain "
@@ -61,8 +98,18 @@ async def mikrotik_create_ipv6_filter_rule(
 
     cmd = f"/ipv6 firewall filter add chain={chain} action={action}"
 
+    if action == "jump" and not jump_target:
+        return "jump_target is required when action='jump'."
+    if action == "reject" and reject_with:
+        try:
+            cmd += " " + _ipv6_filter_option("reject-with", reject_with)
+        except ValueError as exc:
+            return str(exc)
+    if action in ("add-src-to-address-list", "add-dst-to-address-list") and not address_list:
+        return "address_list is required for an address-list action."
+
     if jump_target:
-        cmd += f' jump-target="{jump_target}"'
+        cmd += f' jump-target="{ros_quoted(jump_target)}"'
     if src_address:
         cmd += f" src-address={src_address}"
     if dst_address:
@@ -74,15 +121,19 @@ async def mikrotik_create_ipv6_filter_rule(
     if protocol:
         cmd += f" protocol={protocol}"
     if in_interface:
-        cmd += f' in-interface="{in_interface}"'
+        cmd += f' in-interface="{ros_quoted(in_interface)}"'
     if out_interface:
-        cmd += f' out-interface="{out_interface}"'
+        cmd += f' out-interface="{ros_quoted(out_interface)}"'
+    if in_interface_list:
+        cmd += f' in-interface-list="{ros_quoted(in_interface_list)}"'
+    if out_interface_list:
+        cmd += f' out-interface-list="{ros_quoted(out_interface_list)}"'
     if connection_state:
         cmd += f" connection-state={connection_state}"
     if src_address_list:
-        cmd += f' src-address-list="{src_address_list}"'
+        cmd += f' src-address-list="{ros_quoted(src_address_list)}"'
     if dst_address_list:
-        cmd += f' dst-address-list="{dst_address_list}"'
+        cmd += f' dst-address-list="{ros_quoted(dst_address_list)}"'
     if src_address_type:
         cmd += f" src-address-type={src_address_type}"
     if dst_address_type:
@@ -93,6 +144,29 @@ async def mikrotik_create_ipv6_filter_rule(
         cmd += f" hop-limit={hop_limit}"
     if headers:
         cmd += f" headers={headers}"
+    if address_list:
+        cmd += f' address-list="{ros_quoted(address_list)}"'
+    if address_list_timeout:
+        try:
+            cmd += " " + _ipv6_filter_option("address-list-timeout", address_list_timeout)
+        except ValueError as exc:
+            return str(exc)
+    extra_matchers = {
+        "connection-mark": (connection_mark, True), "packet-mark": (packet_mark, True),
+        "connection-bytes": (connection_bytes, False), "connection-limit": (connection_limit, False),
+        "connection-rate": (connection_rate, False), "dscp": (dscp, False),
+        "packet-size": (packet_size, False), "time": (time, False), "tcp-mss": (tcp_mss, False),
+        "tos": (tos, False), "tls-host": (tls_host, True), "content": (content, True),
+        "src-mac-address": (src_mac_address, False), "priority": (priority, False),
+        "ingress-priority": (ingress_priority, False), "ipsec-policy": (ipsec_policy, False),
+        "dst-limit": (dst_limit, False),
+    }
+    try:
+        for field, (value, quoted) in extra_matchers.items():
+            if value:
+                cmd += " " + _ipv6_filter_option(field, value, quoted)
+    except ValueError as exc:
+        return str(exc)
     if limit:
         cmd += f" limit={limit}"
     if tcp_flags:
@@ -235,7 +309,14 @@ async def mikrotik_update_ipv6_filter_rule(
     protocol: Optional[str] = None,
     in_interface: Optional[str] = None,
     out_interface: Optional[str] = None,
+    in_interface_list: Optional[str] = None,
+    out_interface_list: Optional[str] = None,
     connection_state: Optional[str] = None,
+    connection_mark: Optional[str] = None,
+    packet_mark: Optional[str] = None,
+    connection_bytes: Optional[str] = None,
+    connection_limit: Optional[str] = None,
+    connection_rate: Optional[str] = None,
     src_address_list: Optional[str] = None,
     dst_address_list: Optional[str] = None,
     src_address_type: Optional[str] = None,
@@ -243,8 +324,23 @@ async def mikrotik_update_ipv6_filter_rule(
     icmp_options: Optional[str] = None,
     hop_limit: Optional[str] = None,
     headers: Optional[str] = None,
+    dscp: Optional[str] = None,
+    packet_size: Optional[str] = None,
+    time: Optional[str] = None,
+    tcp_mss: Optional[str] = None,
+    tos: Optional[str] = None,
+    tls_host: Optional[str] = None,
+    content: Optional[str] = None,
+    src_mac_address: Optional[str] = None,
+    priority: Optional[str] = None,
+    ingress_priority: Optional[str] = None,
+    ipsec_policy: Optional[str] = None,
+    dst_limit: Optional[str] = None,
     limit: Optional[str] = None,
     tcp_flags: Optional[str] = None,
+    reject_with: Optional[str] = None,
+    address_list: Optional[str] = None,
+    address_list_timeout: Optional[str] = None,
     comment: Optional[str] = None,
     disabled: Optional[bool] = None,
     log: Optional[bool] = None,
@@ -265,8 +361,15 @@ async def mikrotik_update_ipv6_filter_rule(
         "jump-target": jump_target,
         "in-interface": in_interface,
         "out-interface": out_interface,
+        "in-interface-list": in_interface_list,
+        "out-interface-list": out_interface_list,
+        "connection-mark": connection_mark,
+        "packet-mark": packet_mark,
         "src-address-list": src_address_list,
         "dst-address-list": dst_address_list,
+        "tls-host": tls_host,
+        "content": content,
+        "address-list": address_list,
     }
     bare = {
         "src-address": src_address,
@@ -275,11 +378,26 @@ async def mikrotik_update_ipv6_filter_rule(
         "dst-port": dst_port,
         "protocol": protocol,
         "connection-state": connection_state,
+        "connection-bytes": connection_bytes,
+        "connection-limit": connection_limit,
+        "connection-rate": connection_rate,
         "src-address-type": src_address_type,
         "dst-address-type": dst_address_type,
         "icmp-options": icmp_options,
         "hop-limit": hop_limit,
         "headers": headers,
+        "dscp": dscp,
+        "packet-size": packet_size,
+        "time": time,
+        "tcp-mss": tcp_mss,
+        "tos": tos,
+        "src-mac-address": src_mac_address,
+        "priority": priority,
+        "ingress-priority": ingress_priority,
+        "ipsec-policy": ipsec_policy,
+        "dst-limit": dst_limit,
+        "reject-with": reject_with,
+        "address-list-timeout": address_list_timeout,
         "limit": limit,
         "tcp-flags": tcp_flags,
     }
@@ -291,7 +409,7 @@ async def mikrotik_update_ipv6_filter_rule(
         updates.append(f"action={action}")
     for field, value in quoted.items():
         if value is not None:
-            updates.append(f"!{field}" if value == "" else f'{field}="{value}"')
+            updates.append(f"!{field}" if value == "" else f'{field}="{ros_quoted(value)}"')
     for field, value in bare.items():
         if value is not None:
             updates.append(f"!{field}" if value == "" else f"{field}={value}")

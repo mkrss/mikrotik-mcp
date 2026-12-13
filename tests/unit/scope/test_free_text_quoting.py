@@ -130,6 +130,7 @@ def test_the_tools_that_take_free_text_are_all_covered():
         "users.users.mikrotik_add_user",
         "users.users.mikrotik_update_user",
         "firewall.filter.mikrotik_create_filter_rule",
+        "firewall.ipv6_filter.mikrotik_create_ipv6_filter_rule",
         "firewall.mangle.mikrotik_create_mangle_rule",
         "firewall.nat.mikrotik_create_nat_rule",
         "interfaces.wireguard.mikrotik_add_wireguard_peer",

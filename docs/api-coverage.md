@@ -6,7 +6,7 @@ Built: 2026-10-22
 Source ETag: `"6ad9bd36-641a92"`
 SHA-256: `8d4302c69ff669f18a7313a42a3091dd11c061b266aa95ac3846be47fadfeda8`
 
-**Progress:** 196/359 in-scope commands implemented (55%) · **Partial:** 7 · **Planned:** 148 · **Legacy:** 8 · **Not applicable:** 3
+**Progress:** 193/359 in-scope commands implemented (54%) · **Partial:** 10 · **Planned:** 148 · **Legacy:** 8 · **Not applicable:** 3
 
 Scope: the counts cover only the menus declared in `docs/api-coverage.yml`. A RouterOS menu that is neither declared nor listed under `excluded` is not counted, and the manual check only reports new direct submenus of menus that already have an implemented or partial command.
 
@@ -288,10 +288,10 @@ it does not prove runtime correctness on every RouterOS version.
   - [x] `print` — `get_dns_cache`
   - [x] `flush` — `flush_dns_cache`
 - [ ] **IPv4 firewall filter** (`/ip/firewall/filter`)
-  - The IPv4 create_filter_rule action list includes jump but the tool has no jump_target parameter; the IPv6 tool does. Action is otherwise covered. Advanced matchers and action options not exposed by the tools are recorded in accepted_gaps.
-  - [ ] `add` — `create_filter_rule` — partial — jump_target is missing for action="jump".
+  - Advanced matchers and action options not exposed by the tools are recorded in accepted_gaps.
+  - [ ] `add` — `create_filter_rule` — partial
   - [x] `print` — `list_filter_rules`, `get_filter_rule`
-  - [x] `set` — `update_filter_rule`
+  - [ ] `set` — `update_filter_rule` — partial
   - [x] `remove` — `remove_filter_rule`
   - [x] `enable` — `enable_filter_rule`
   - [x] `disable` — `disable_filter_rule`
@@ -423,11 +423,11 @@ it does not prove runtime correctness on every RouterOS version.
   - [x] `print` — `list_dhcpv6_bindings`
   - [ ] `remove` — not implemented
   - [ ] `make-static` — not implemented
-- [x] **IPv6 firewall filter** (`/ipv6/firewall/filter`)
+- [ ] **IPv6 firewall filter** (`/ipv6/firewall/filter`)
   - IPv6 here is NAT-free, so connection-nat-state is intentionally not exposed. Advanced matchers and action options not exposed by the tools are recorded in accepted_gaps.
-  - [x] `add` — `create_ipv6_filter_rule`
+  - [ ] `add` — `create_ipv6_filter_rule` — partial
   - [x] `print` — `list_ipv6_filter_rules`, `get_ipv6_filter_rule`
-  - [x] `set` — `update_ipv6_filter_rule`
+  - [ ] `set` — `update_ipv6_filter_rule` — partial
   - [x] `remove` — `remove_ipv6_filter_rule`
   - [x] `enable` — `enable_ipv6_filter_rule`
   - [x] `disable` — `disable_ipv6_filter_rule`

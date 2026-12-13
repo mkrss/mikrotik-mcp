@@ -4,7 +4,8 @@
 Creates a firewall filter rule on MikroTik device.
 - Parameters:
   - `chain` (required): Chain type ("input", "forward", "output")
-  - `action` (required): Action type
+  - `action` (required): `accept`, `drop`, `reject`, `jump`, `log`, `passthrough`,
+    `return`, `tarpit`, `fasttrack-connection`, `add-src-to-address-list` or `add-dst-to-address-list`
   - `src_address` (optional): Source address
   - `dst_address` (optional): Destination address
   - `src_port` (optional): Source port
@@ -16,8 +17,17 @@ Creates a firewall filter rule on MikroTik device.
   - `out_interface_list` (optional): Output interface list
   - `connection_state` (optional): Connection state
   - `connection_nat_state` (optional): Connection NAT state
+  - `connection_mark` / `packet_mark` (optional): Existing RouterOS marks to match
+  - `src_address_type` / `dst_address_type` (optional): Address type matcher
+  - `dscp`, `packet_size`, `time`, `tcp_mss`, `ttl`, `tos` (optional): Common packet/header matchers
+  - `content`, `layer7_protocol`, `tls_host`, `src_mac_address` (optional): Payload and host matchers
+  - `connection_bytes`, `connection_limit`, `connection_rate`, `dst_limit` (optional): Connection and rate matchers
   - `src_address_list` (optional): Source address list
   - `dst_address_list` (optional): Destination address list
+  - `jump_target` (optional): Required for `action="jump"`
+  - `reject_with` (optional): Reject response mode
+  - `address_list` / `address_list_timeout` (optional): Parameters for address-list actions
+  - `hw_offload` (optional): FastTrack hardware offload setting
   - `limit` (optional): Rate limit
   - `tcp_flags` (optional): TCP flags
   - `comment` (optional): Description
