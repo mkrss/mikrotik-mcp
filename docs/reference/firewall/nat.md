@@ -35,6 +35,7 @@ Lists NAT rules on MikroTik device.
   - `interface_filter` (optional): Filter by interface
   - `disabled_only` (optional): Show only disabled rules
   - `invalid_only` (optional): Show only invalid rules
+  - `stats` (optional): Include packet and byte counters
 - Example:
   ```
   list_nat_rules(chain_filter="srcnat")
@@ -95,3 +96,8 @@ Disables a NAT rule.
   ```
   disable_nat_rule(rule_id="*1")
   ```
+
+`reset_nat_rule_counters(rule_id)` resets one rule's counters;
+`reset_all_nat_counters()` resets counters for every rule in the NAT table.
+Both are destructive operations. Use `list_nat_rules(stats=true)` to inspect
+the counters.

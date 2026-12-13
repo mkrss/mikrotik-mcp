@@ -52,6 +52,7 @@ Lists IPv6 firewall filter rules. Runs `/ipv6 firewall filter print [where …]`
   - `protocol_filter` (optional): exact protocol match — use `icmpv6`, not `icmp`
   - `interface_filter` (optional): matches either `in-interface` or `out-interface`
   - `disabled_only` / `invalid_only` / `dynamic_only` (optional)
+  - `stats` (optional): include packet and byte counters
 
 - Examples:
   ```
@@ -119,3 +120,8 @@ Toggles a rule without removing it.
   ```
   disable_ipv6_filter_rule(rule_id="*3")
   ```
+
+`reset_ipv6_filter_rule_counters(rule_id)` resets one rule's counters;
+`reset_all_ipv6_filter_counters()` resets counters for every rule in the IPv6
+filter table. Both are destructive operations. Use
+`list_ipv6_filter_rules(stats=true)` to inspect the counters.

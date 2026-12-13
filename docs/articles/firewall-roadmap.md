@@ -23,7 +23,7 @@ chapter assessment.
 | Priority | Work item | Scope | Status |
 |---|---|---|---|
 | P0 | Mangle rule management | Add, list, get, update, remove, move, enable and disable `/ip/firewall/mangle` rules; support marking and header-modification actions and their parameters. | Complete |
-| P1 | Firewall counters | Add filter/NAT/IPv6 filter stats reads and explicit per-rule/all-rule counter reset operations. | Planned |
+| P1 | Firewall counters | Add IPv4/IPv6 filter, NAT and mangle stats reads and explicit per-rule/all-rule counter reset operations. | Complete |
 | P1 | Complete filter matchers and actions | Add frequently used missing IPv4/IPv6 matchers, action parameters, and IPv4 `jump-target`; prioritize connection/packet marks, address types, time, DSCP, packet size and reject options. | Planned |
 | P1 | Complete IPv4 NAT | Support RouterOS 7 `input`/`output` chains and commonly used address-list/interface-list matchers and action parameters. | Planned |
 | P1 | Connection tracking visibility | Add connection table reads and assess tracking settings as a closely related capability outside the Firewall chapter. | Planned |

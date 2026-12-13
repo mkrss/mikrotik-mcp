@@ -5,6 +5,7 @@ from .._shared.quoting import ros_quoted
 from mcp.server.mcpserver import Context
 from ...app import mcp, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, annotate
 from .._shared.selectors import resolve_item_id, item_count, item_at_position, move_to_position
+from ._counters import reset_all_counters, reset_rule_counters
 
 
 @mcp.tool(name="create_ipv6_filter_rule", annotations=annotate(WRITE, "Create IPv6 Filter Rule"))
@@ -149,6 +150,7 @@ async def mikrotik_list_ipv6_filter_rules(
     disabled_only: bool = False,
     invalid_only: bool = False,
     dynamic_only: bool = False,
+    stats: bool = False,
     device: Optional[str] = None,
 ) -> str:
     """Lists IPv6 firewall filter rules on the MikroTik device.
@@ -162,7 +164,7 @@ async def mikrotik_list_ipv6_filter_rules(
         f"Listing IPv6 firewall filter rules with filters: chain={chain_filter}, action={action_filter}"
     )
 
-    cmd = "/ipv6 firewall filter print"
+    cmd = "/ipv6 firewall filter print" + (" stats" if stats else "")
 
     # RouterOS returns no matches for an unquoted value on several fields
     # (protocol among them), so every `where` term quotes its value.
@@ -194,7 +196,7 @@ async def mikrotik_list_ipv6_filter_rules(
     if not result or result.strip() == "" or result.strip() == "no such item":
         return "No IPv6 firewall filter rules found matching the criteria."
 
-    return f"IPV6 FIREWALL FILTER RULES:\n\n{result}"
+    return f"IPV6 FIREWALL FILTER RULES{' (STATS)' if stats else ''}:\n\n{result}"
 
 
 @mcp.tool(name="get_ipv6_filter_rule", annotations=annotate(READ, "Get IPv6 Filter Rule"))
@@ -399,3 +401,17 @@ async def mikrotik_disable_ipv6_filter_rule(
 ) -> str:
     """Disables an IPv6 firewall filter rule."""
     return await mikrotik_update_ipv6_filter_rule(ctx, rule_id, disabled=True, device=device)
+
+
+@mcp.tool(name="reset_ipv6_filter_rule_counters", annotations=annotate(DESTRUCTIVE, "Reset IPv6 Filter Rule Counters"))
+async def mikrotik_reset_ipv6_filter_rule_counters(ctx: Context, rule_id: str, device: Optional[str] = None) -> str:
+    """Resets packet and byte counters for one IPv6 filter rule."""
+    await ctx.info(f"Resetting IPv6 filter rule counters: rule_id={rule_id}")
+    return await reset_rule_counters("/ipv6 firewall filter", "IPv6 filter", rule_id, ctx, device, execute_mikrotik_command)
+
+
+@mcp.tool(name="reset_all_ipv6_filter_counters", annotations=annotate(DESTRUCTIVE, "Reset All IPv6 Filter Counters"))
+async def mikrotik_reset_all_ipv6_filter_counters(ctx: Context, device: Optional[str] = None) -> str:
+    """Resets packet and byte counters for every IPv6 filter rule."""
+    await ctx.info("Resetting all IPv6 filter rule counters")
+    return await reset_all_counters("/ipv6 firewall filter", "IPv6 filter", ctx, device, execute_mikrotik_command)

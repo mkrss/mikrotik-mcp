@@ -42,6 +42,7 @@ Lists firewall filter rules on MikroTik device.
   - `disabled_only` (optional): Show only disabled rules
   - `invalid_only` (optional): Show only invalid rules
   - `dynamic_only` (optional): Show only dynamic rules
+  - `stats` (optional): Include packet and byte counters
 - Example:
   ```
   list_filter_rules(chain_filter="input")
@@ -102,6 +103,13 @@ Disables a firewall filter rule.
   ```
   disable_filter_rule(rule_id="*1")
   ```
+
+#### Counter tools
+
+- `reset_filter_rule_counters(rule_id)` resets one rule's counters.
+- `reset_all_filter_counters()` resets counters for every rule in the IPv4 filter table.
+
+Both reset tools are destructive operations. Use `list_filter_rules(stats=true)` to inspect packet and byte counters.
 
 #### `create_basic_firewall_setup`
 Creates a basic firewall setup with common security rules.

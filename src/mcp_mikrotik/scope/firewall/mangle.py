@@ -10,6 +10,7 @@ from ...connector import execute_mikrotik_command
 from .._shared.quoting import ros_quoted
 from .._shared.results import refused
 from .._shared.selectors import _ID_RE, item_at_position, move_to_position, resolve_item_id
+from ._counters import reset_all_counters, reset_rule_counters
 
 MangleAction = Literal[
     "accept", "jump", "return", "log", "passthrough", "add-src-to-address-list",
@@ -370,3 +371,17 @@ async def mikrotik_disable_mangle_rule(ctx: Context, rule_id: str, device: Optio
     """Disables an IPv4 firewall mangle rule."""
     await ctx.info(f"Disabling mangle rule: rule_id={rule_id}")
     return await _set_rule_enabled(ctx, rule_id, False, device)
+
+
+@mcp.tool(name="reset_mangle_rule_counters", annotations=annotate(DESTRUCTIVE, "Reset Mangle Rule Counters"))
+async def mikrotik_reset_mangle_rule_counters(ctx: Context, rule_id: str, device: Optional[str] = None) -> str:
+    """Resets packet and byte counters for one mangle rule."""
+    await ctx.info(f"Resetting mangle rule counters: rule_id={rule_id}")
+    return await reset_rule_counters("/ip firewall mangle", "mangle", rule_id, ctx, device, execute_mikrotik_command)
+
+
+@mcp.tool(name="reset_all_mangle_counters", annotations=annotate(DESTRUCTIVE, "Reset All Mangle Counters"))
+async def mikrotik_reset_all_mangle_counters(ctx: Context, device: Optional[str] = None) -> str:
+    """Resets packet and byte counters for every mangle rule."""
+    await ctx.info("Resetting all mangle rule counters")
+    return await reset_all_counters("/ip firewall mangle", "mangle", ctx, device, execute_mikrotik_command)

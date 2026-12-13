@@ -6,7 +6,7 @@ Built: 2026-10-22
 Source ETag: `"6ad9bd36-641a92"`
 SHA-256: `8d4302c69ff669f18a7313a42a3091dd11c061b266aa95ac3846be47fadfeda8`
 
-**Progress:** 188/351 in-scope commands implemented (54%) · **Partial:** 7 · **Planned:** 148 · **Legacy:** 8 · **Not applicable:** 3
+**Progress:** 196/359 in-scope commands implemented (55%) · **Partial:** 7 · **Planned:** 148 · **Legacy:** 8 · **Not applicable:** 3
 
 Scope: the counts cover only the menus declared in `docs/api-coverage.yml`. A RouterOS menu that is neither declared nor listed under `excluded` is not counted, and the manual check only reports new direct submenus of menus that already have an implemented or partial command.
 
@@ -296,6 +296,8 @@ it does not prove runtime correctness on every RouterOS version.
   - [x] `enable` — `enable_filter_rule`
   - [x] `disable` — `disable_filter_rule`
   - [x] `move` — `move_filter_rule`
+  - [x] `reset-counters` — `reset_filter_rule_counters`
+  - [x] `reset-counters-all` — `reset_all_filter_counters`
 - [x] **IPv4 NAT** (`/ip/firewall/nat`)
   - [x] `add` — `create_nat_rule` — action is a free string in the schema; the implementation validates it per chain. Advanced matchers and action options not exposed by the tool are recorded in accepted_gaps.
   - [x] `print` — `list_nat_rules`, `get_nat_rule`
@@ -304,6 +306,8 @@ it does not prove runtime correctness on every RouterOS version.
   - [x] `enable` — `enable_nat_rule`
   - [x] `disable` — `disable_nat_rule`
   - [x] `move` — `move_nat_rule`
+  - [x] `reset-counters` — `reset_nat_rule_counters`
+  - [x] `reset-counters-all` — `reset_all_nat_counters`
 - [x] **IPv4 address list** (`/ip/firewall/address-list`)
   - [x] `add` — `create_address_list_entry`
   - [x] `print` — `list_address_list_entries`, `get_address_list_entry`
@@ -317,6 +321,8 @@ it does not prove runtime correctness on every RouterOS version.
   - [x] `enable` — `enable_mangle_rule`
   - [x] `disable` — `disable_mangle_rule`
   - [x] `move` — `move_mangle_rule`
+  - [x] `reset-counters` — `reset_mangle_rule_counters`
+  - [x] `reset-counters-all` — `reset_all_mangle_counters`
 - [x] **Raw firewall** (`/ip/firewall/raw`)
   - Rules run before connection tracking, so notrack and early drops belong here.
   - [x] `add` — `create_raw_rule`
@@ -426,6 +432,8 @@ it does not prove runtime correctness on every RouterOS version.
   - [x] `enable` — `enable_ipv6_filter_rule`
   - [x] `disable` — `disable_ipv6_filter_rule`
   - [x] `move` — `move_ipv6_filter_rule`
+  - [x] `reset-counters` — `reset_ipv6_filter_rule_counters`
+  - [x] `reset-counters-all` — `reset_all_ipv6_filter_counters`
 - [x] **IPv6 raw firewall** (`/ipv6/firewall/raw`)
   - Rules run before connection tracking. The IPv4 ttl matcher is hop-limit here.
   - [x] `add` — `create_ipv6_raw_rule`
@@ -726,15 +734,9 @@ These tools do not map to a single RouterOS menu command.
 | `/interface/wifi/wps-push-button` | Wi-Fi WPS push-button operation is not exposed. |
 | `/ip/dhcp-server/lease/check-status` | Lease status check is an operational command; not exposed. |
 | `/ip/dhcp-server/lease/send-reconfigure` | Lease reconfigure is an operational command; not exposed. |
-| `/ip/firewall/filter/reset-counters` | Firewall counter reset is an operational command; not exposed. |
-| `/ip/firewall/filter/reset-counters-all` | Firewall counter reset is an operational command; not exposed. |
-| `/ip/firewall/nat/reset-counters` | NAT counter reset is an operational command; not exposed. |
-| `/ip/firewall/nat/reset-counters-all` | NAT counter reset is an operational command; not exposed. |
 | `/ip/ipsec/active-peers/kill-connections` | Killing IPsec connections is destructive; not exposed. |
 | `/ip/ipsec/installed-sa/flush` | Flushing installed SAs is destructive; not exposed. |
 | `/ipv6/dhcp-server/binding/send-reconfigure` | Binding reconfigure is an operational command; not exposed. |
-| `/ipv6/firewall/filter/reset-counters` | Firewall counter reset is an operational command; not exposed. |
-| `/ipv6/firewall/filter/reset-counters-all` | Firewall counter reset is an operational command; not exposed. |
 | `/queue/simple/reset-counters` | Queue counter reset is an operational command; not exposed. |
 | `/queue/simple/reset-counters-all` | Queue counter reset is an operational command; not exposed. |
 | `/queue/tree/reset-counters` | Queue counter reset is an operational command; not exposed. |

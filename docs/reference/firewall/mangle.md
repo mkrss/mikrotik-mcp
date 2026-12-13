@@ -16,6 +16,8 @@ NAT and queues; selected actions can also change packet header fields.
 | `remove_mangle_rule` | Remove a rule. |
 | `move_mangle_rule` | Move a rule to a zero-based list position. |
 | `enable_mangle_rule`, `disable_mangle_rule` | Enable or disable a rule. |
+| `reset_mangle_rule_counters` | Reset the counters for one rule. |
+| `reset_all_mangle_counters` | Reset counters for every mangle rule. |
 
 ### Examples
 
@@ -41,6 +43,9 @@ RouterOS 7.25 matchers and action fields remain outside the tools; see
 list. In particular, check the manifest before using less common matchers such
 as bridge-port selectors, Layer7, HotSpot, IPsec policy, connection-rate,
 PCC, `nth`, `random`, `dst-limit`, `psd` and IPv4 header options.
+
+Counter resets are destructive operations. `list_mangle_rules(stats=true)`
+shows packet and byte counters.
 
 RouterOS limits packet marks to 4096 unique values. Use a bounded set of mark
 names and reuse them across rules. A `new_routing_mark` must name a routing

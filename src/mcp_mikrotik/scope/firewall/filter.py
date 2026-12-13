@@ -5,6 +5,7 @@ from ...connector import execute_mikrotik_command
 from .._shared.quoting import ros_quoted
 from .._shared.selectors import _ID_RE, item_at_position, move_to_position, resolve_item_id
 from .._shared.results import refused
+from ._counters import reset_all_counters, reset_rule_counters
 
 async def _resolve_filter_rule_id(rule_id: str, ctx: Context, device: Optional[str]) -> Optional[str]:
     return await resolve_item_id("/ip firewall filter", rule_id, ctx, device, execute_mikrotik_command)
@@ -153,13 +154,14 @@ async def mikrotik_list_filter_rules(
     disabled_only: bool = False,
     invalid_only: bool = False,
     dynamic_only: bool = False,
+    stats: bool = False,
     device: Optional[str] = None
 ) -> str:
     """Lists firewall filter rules on the MikroTik device."""
     await ctx.info(f"Listing firewall filter rules with filters: chain={chain_filter}, action={action_filter}")
 
     # Build the command
-    cmd = "/ip firewall filter print"
+    cmd = "/ip firewall filter print" + (" stats" if stats else "")
 
     # Add filters
     filters = []
@@ -191,7 +193,7 @@ async def mikrotik_list_filter_rules(
     if not result or result.strip() == "" or result.strip() == "no such item":
         return "No firewall filter rules found matching the criteria."
 
-    return f"FIREWALL FILTER RULES:\n\n{result}"
+    return f"FIREWALL FILTER RULES{' (STATS)' if stats else ''}:\n\n{result}"
 
 @mcp.tool(name="get_filter_rule", annotations=annotate(READ, "Get Firewall Filter Rule"))
 async def mikrotik_get_filter_rule(ctx: Context, rule_id: str, device: Optional[str] = None) -> str:
@@ -449,6 +451,20 @@ async def mikrotik_enable_filter_rule(ctx: Context, rule_id: str, device: Option
 async def mikrotik_disable_filter_rule(ctx: Context, rule_id: str, device: Optional[str] = None) -> str:
     """Disables a firewall filter rule."""
     return await mikrotik_update_filter_rule(ctx, rule_id, disabled=True, device=device)
+
+
+@mcp.tool(name="reset_filter_rule_counters", annotations=annotate(DESTRUCTIVE, "Reset Filter Rule Counters"))
+async def mikrotik_reset_filter_rule_counters(ctx: Context, rule_id: str, device: Optional[str] = None) -> str:
+    """Resets packet and byte counters for one IPv4 filter rule."""
+    await ctx.info(f"Resetting filter rule counters: rule_id={rule_id}")
+    return await reset_rule_counters("/ip firewall filter", "filter", rule_id, ctx, device, execute_mikrotik_command)
+
+
+@mcp.tool(name="reset_all_filter_counters", annotations=annotate(DESTRUCTIVE, "Reset All Filter Counters"))
+async def mikrotik_reset_all_filter_counters(ctx: Context, device: Optional[str] = None) -> str:
+    """Resets packet and byte counters for every IPv4 filter rule."""
+    await ctx.info("Resetting all IPv4 filter rule counters")
+    return await reset_all_counters("/ip firewall filter", "filter", ctx, device, execute_mikrotik_command)
 
 @mcp.tool(name="create_basic_firewall_setup", annotations=annotate(DANGEROUS, "Create Basic Firewall Setup"))
 async def mikrotik_create_basic_firewall_setup(ctx: Context, device: Optional[str] = None) -> str:

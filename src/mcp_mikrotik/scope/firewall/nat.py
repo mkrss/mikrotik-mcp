@@ -5,6 +5,7 @@ from .._shared.quoting import ros_quoted
 from ...app import mcp, READ, WRITE, WRITE_IDEMPOTENT, DESTRUCTIVE, annotate
 from .._shared.selectors import _ID_RE, resolve_item_id, item_count, item_at_position, move_to_position, has_item_rows
 from .._shared.results import refused, no_such_item
+from ._counters import reset_all_counters, reset_rule_counters
 
 @mcp.tool(name="create_nat_rule", annotations=annotate(WRITE, "Create NAT Rule"))
 async def mikrotik_create_nat_rule(
@@ -116,13 +117,14 @@ async def mikrotik_list_nat_rules(
     interface_filter: Optional[str] = None,
     disabled_only: bool = False,
     invalid_only: bool = False,
+    stats: bool = False,
     device: Optional[str] = None
 ) -> str:
     """Lists NAT rules on the MikroTik device."""
     await ctx.info(f"Listing NAT rules with filters: chain={chain_filter}, action={action_filter}")
 
     # Build the command
-    cmd = "/ip firewall nat print"
+    cmd = "/ip firewall nat print" + (" stats" if stats else "")
 
     # Add filters
     filters = []
@@ -152,7 +154,7 @@ async def mikrotik_list_nat_rules(
     if not result or result.strip() == "" or result.strip() == "no such item":
         return "No NAT rules found matching the criteria."
 
-    return f"NAT RULES:\n\n{result}"
+    return f"NAT RULES{' (STATS)' if stats else ''}:\n\n{result}"
 
 @mcp.tool(name="get_nat_rule", annotations=annotate(READ, "Get NAT Rule"))
 async def mikrotik_get_nat_rule(ctx: Context, rule_id: str, device: Optional[str] = None) -> str:
@@ -347,3 +349,17 @@ async def mikrotik_enable_nat_rule(ctx: Context, rule_id: str, device: Optional[
 async def mikrotik_disable_nat_rule(ctx: Context, rule_id: str, device: Optional[str] = None) -> str:
     """Disables a NAT rule."""
     return await mikrotik_update_nat_rule(ctx, rule_id, disabled=True, device=device)
+
+
+@mcp.tool(name="reset_nat_rule_counters", annotations=annotate(DESTRUCTIVE, "Reset NAT Rule Counters"))
+async def mikrotik_reset_nat_rule_counters(ctx: Context, rule_id: str, device: Optional[str] = None) -> str:
+    """Resets packet and byte counters for one NAT rule."""
+    await ctx.info(f"Resetting NAT rule counters: rule_id={rule_id}")
+    return await reset_rule_counters("/ip firewall nat", "NAT", rule_id, ctx, device, execute_mikrotik_command)
+
+
+@mcp.tool(name="reset_all_nat_counters", annotations=annotate(DESTRUCTIVE, "Reset All NAT Counters"))
+async def mikrotik_reset_all_nat_counters(ctx: Context, device: Optional[str] = None) -> str:
+    """Resets packet and byte counters for every NAT rule."""
+    await ctx.info("Resetting all NAT rule counters")
+    return await reset_all_counters("/ip firewall nat", "NAT", ctx, device, execute_mikrotik_command)
