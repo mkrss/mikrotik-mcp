@@ -8,6 +8,10 @@ MikroTik MCP is an AI-powered interface that allows you to manage and configure 
 
 ## 📖 Learning Resources
 
+### Implementation roadmaps
+
+- [RouterOS 7.25 Firewall implementation roadmap](firewall-roadmap.md) — current coverage, prioritized gaps and delivery progress.
+
 ### Articles & Tutorials
 
 #### Medium

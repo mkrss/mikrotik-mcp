@@ -26,6 +26,7 @@ MODULES = [
     "firewall.address_list",
     "firewall.filter",
     "firewall.ipv6_filter",
+    "firewall.mangle",
     "firewall.nat",
     "interfaces.capsman",
     "interfaces.vlan",
@@ -38,7 +39,7 @@ MODULES = [
     "routing.routes",
     "users.users",
 ]
-FREE_TEXT = {"comment": "comment", "log_prefix": "log-prefix", "text": "text", "ssid": "ssid", "password": "password"}
+FREE_TEXT = {"comment": "comment", "log_prefix": "log-prefix", "content": "content", "text": "text", "ssid": "ssid", "password": "password"}
 
 
 class Recorder(FakeExecutor):
@@ -129,6 +130,7 @@ def test_the_tools_that_take_free_text_are_all_covered():
         "users.users.mikrotik_add_user",
         "users.users.mikrotik_update_user",
         "firewall.filter.mikrotik_create_filter_rule",
+        "firewall.mangle.mikrotik_create_mangle_rule",
         "firewall.nat.mikrotik_create_nat_rule",
         "interfaces.wireguard.mikrotik_add_wireguard_peer",
         "dns.dns.mikrotik_add_dns_static",

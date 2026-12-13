@@ -6,7 +6,7 @@ Built: 2026-10-22
 Source ETag: `"6ad9bd36-641a92"`
 SHA-256: `8d4302c69ff669f18a7313a42a3091dd11c061b266aa95ac3846be47fadfeda8`
 
-**Progress:** 181/348 in-scope commands implemented (52%) · **Partial:** 7 · **Planned:** 152 · **Legacy:** 8 · **Not applicable:** 3
+**Progress:** 188/351 in-scope commands implemented (54%) · **Partial:** 7 · **Planned:** 148 · **Legacy:** 8 · **Not applicable:** 3
 
 Scope: the counts cover only the menus declared in `docs/api-coverage.yml`. A RouterOS menu that is neither declared nor listed under `excluded` is not counted, and the manual check only reports new direct submenus of menus that already have an implemented or partial command.
 
@@ -309,12 +309,14 @@ it does not prove runtime correctness on every RouterOS version.
   - [x] `print` — `list_address_list_entries`, `get_address_list_entry`
   - [x] `set` — `update_address_list_entry`, `enable_address_list_entry`, `disable_address_list_entry`
   - [x] `remove` — `remove_address_list_entry`
-- [ ] **Mangle** (`/ip/firewall/mangle`)
-  - Not implemented.
-  - [ ] `add` — not implemented
-  - [ ] `print` — not implemented
-  - [ ] `set` — not implemented
-  - [ ] `remove` — not implemented
+- [x] **Mangle** (`/ip/firewall/mangle`)
+  - [x] `add` — `create_mangle_rule`
+  - [x] `print` — `list_mangle_rules`, `get_mangle_rule`
+  - [x] `set` — `update_mangle_rule`
+  - [x] `remove` — `remove_mangle_rule`
+  - [x] `enable` — `enable_mangle_rule`
+  - [x] `disable` — `disable_mangle_rule`
+  - [x] `move` — `move_mangle_rule`
 - [x] **Raw firewall** (`/ip/firewall/raw`)
   - Rules run before connection tracking, so notrack and early drops belong here.
   - [x] `add` — `create_raw_rule`

@@ -1213,16 +1213,31 @@ menus:
   /ip/firewall/mangle:
     title: Mangle
     section: IP
-    notes: Not implemented.
     commands:
       add:
-        status: planned
+        status: implemented
+        tools: [create_mangle_rule]
+        params: [chain, action, src-address, dst-address, src-port, dst-port, port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, in-bridge-port, out-bridge-port, in-bridge-port-list, out-bridge-port-list, src-address-list, dst-address-list, src-address-type, dst-address-type, connection-state, connection-nat-state, connection-mark, connection-type, connection-bytes, connection-limit, connection-rate, packet-mark, routing-mark, tcp-flags, tcp-mss, icmp-options, ipv4-options, fragment, dscp, tos, ttl, packet-size, content, layer7-protocol, p2p, hotspot, psd, limit, dst-limit, time, random, nth, per-connection-classifier, src-mac-address, ingress-priority, priority, ipsec-policy, realm, tls-host, jump-target, new-packet-mark, new-connection-mark, new-routing-mark, new-mss, new-dscp, new-priority, new-ttl, address-list, address-list-timeout, sniff-target, sniff-target-port, sniff-id, route-dst, passthrough, comment, disabled, log, log-prefix, place-before]
       print:
-        status: planned
+        status: implemented
+        tools: [list_mangle_rules, get_mangle_rule]
+        params: [chain, action, comment, disabled, invalid, dynamic, stats]
       set:
-        status: planned
+        status: implemented
+        tools: [update_mangle_rule]
+        params: [chain, action, src-address, dst-address, src-port, dst-port, port, protocol, in-interface, out-interface, in-interface-list, out-interface-list, in-bridge-port, out-bridge-port, in-bridge-port-list, out-bridge-port-list, src-address-list, dst-address-list, src-address-type, dst-address-type, connection-state, connection-nat-state, connection-mark, connection-type, connection-bytes, connection-limit, connection-rate, packet-mark, routing-mark, tcp-flags, tcp-mss, icmp-options, ipv4-options, fragment, dscp, tos, ttl, packet-size, content, layer7-protocol, p2p, hotspot, psd, limit, dst-limit, time, random, nth, per-connection-classifier, src-mac-address, ingress-priority, priority, ipsec-policy, realm, tls-host, jump-target, new-packet-mark, new-connection-mark, new-routing-mark, new-mss, new-dscp, new-priority, new-ttl, address-list, address-list-timeout, sniff-target, sniff-target-port, sniff-id, route-dst, passthrough, comment, disabled, log, log-prefix]
       remove:
-        status: planned
+        status: implemented
+        tools: [remove_mangle_rule]
+      move:
+        status: implemented
+        tools: [move_mangle_rule]
+      enable:
+        status: implemented
+        tools: [enable_mangle_rule]
+      disable:
+        status: implemented
+        tools: [disable_mangle_rule]
 
   /ip/firewall/raw:
     title: Raw firewall
